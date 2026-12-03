@@ -17,6 +17,10 @@
 </p>
 
 <p align="center">
+  ▶️ <a href="https://masud70.github.io/quil-keyboard/#video"><b>Watch the 1-minute video</b></a>
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 8.0 or later">
   <img src="https://img.shields.io/badge/licence-Apache%202.0-2A2F8F" alt="Licence: Apache 2.0">
   <img src="https://img.shields.io/badge/price-free-F5A524" alt="Free">

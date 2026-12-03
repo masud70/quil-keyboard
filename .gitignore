@@ -10,3 +10,7 @@ captures/
 *.jks
 bin/
 .vscode/
+
+# Promo video: only the final video is kept; drafts, music and other versions stay local.
+promo/*
+!promo/quil-keyboard-promo.mp4
