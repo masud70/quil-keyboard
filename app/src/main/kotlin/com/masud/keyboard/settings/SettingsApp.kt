@@ -63,6 +63,7 @@ sealed interface Route {
     data object Feedback : Route
     data object Languages : Route
     data object Suggestions : Route
+    data object About : Route
 
     /** Edits custom theme [themeId], or a new copy of [baseThemeId] when [themeId] is null. */
     data class Editor(val themeId: String?, val baseThemeId: String) : Route
@@ -75,7 +76,7 @@ sealed interface Route {
 
         fun decode(text: String): Route = when {
             text.startsWith("editor:") -> text.split(':').let { Editor(it[1].ifEmpty { null }, it[2]) }
-            else -> listOf(Home, Setup, Themes, Appearance, Feedback, Languages, Suggestions).firstOrNull { it.toString() == text } ?: Home
+            else -> listOf(Home, Setup, Themes, Appearance, Feedback, Languages, Suggestions, About).firstOrNull { it.toString() == text } ?: Home
         }
     }
 }
@@ -121,6 +122,7 @@ fun SettingsApp(status: SetupStatus, onEnable: () -> Unit, onChooseDefault: () -
         Route.Feedback -> settings?.let { FeedbackScreen(it, back) }
         Route.Languages -> settings?.let { LanguagesScreen(it, back) }
         Route.Suggestions -> settings?.let { SuggestionsScreen(it, back) }
+        Route.About -> AboutScreen(back)
     }
 }
 
@@ -167,6 +169,7 @@ private fun HomeScreen(status: SetupStatus, settings: SettingsHandle?, navigate:
             R.string.home_setup,
             if (status.enabled && status.isDefault) stringResource(R.string.home_setup_body_done) else null,
         ) { navigate(Route.Setup) }
+        NavItem(R.string.about, stringResource(R.string.about_summary)) { navigate(Route.About) }
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
         OutlinedTextField(
             state = rememberTextFieldState(),

@@ -60,6 +60,13 @@
     <string name="suggestions_next_word_summary">After a word, suggest the word that usually comes next</string>
     <string name="suggestions_learn">Learn new words</string>
     <string name="suggestions_learn_summary">Remember words you type that aren\'t in the dictionary, and suggest them. Never in password or private fields.</string>
+    <string name="about">About</string>
+    <string name="about_summary">Version, licence and open-source licences</string>
+    <string name="about_version">Quil Keyboard %1$s</string>
+    <string name="about_body">Free and open source, under the Apache License 2.0. Everything you type stays on this phone. Tap an item below to read its licence.</string>
+    <string name="about_licences">Open-source licences</string>
+    <string name="about_licence_link">The full text of the %1$s is at %2$s</string>
+    <string name="about_close">Close</string>
     <string name="shortcuts">Shortcuts</string>
     <string name="shortcuts_summary">Type a shortcut and press Space to get its text, such as tnku for “Thank you”. Press Backspace straight after to keep what you typed. Hold the text in the suggestion bar to edit or delete the shortcut. Shortcuts work when typing English.</string>
     <string name="shortcuts_none">No shortcuts yet.</string>

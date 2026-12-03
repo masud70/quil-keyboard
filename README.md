@@ -264,6 +264,6 @@ It is built with the help of these open resources:
 - **Emoji list** from the Unicode Consortium (Unicode License)
 - **Hind Siliguri** and **Noto Sans Bengali** fonts (SIL Open Font License)
 
-The full list is in the [licence register](docs/licence-register.md).
+The app lists them, with their licences, in **Settings → About → Open-source licences**. The full list is in the [licence register](docs/licence-register.md).
 
 <sub>For developers: build instructions and technical notes are in [docs/development.md](docs/development.md).</sub>

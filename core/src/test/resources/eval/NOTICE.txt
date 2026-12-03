@@ -1,0 +1,13 @@
+Held-out sentences for the suggestion evaluation (tests only; not in the app)
+
+en_heldout.txt
+  2,000 sentences from Simple English Wikipedia (CirrusSearch dump of 29 November 2026),
+  https://simple.wikipedia.org/, by Wikipedia contributors.
+
+bn_heldout.txt
+  2,000 sentences from Bangla Wikipedia (CirrusSearch dump of 29 November 2026),
+  https://bn.wikipedia.org/, by Wikipedia contributors.
+
+Both are licensed under the Creative Commons Attribution-ShareAlike 4.0 International licence
+(https://creativecommons.org/licenses/by-sa/4.0/). Changed: split into sentences, and only
+sentences kept out of the word data were chosen. These files are shared under the same licence.
