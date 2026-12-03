@@ -10,6 +10,11 @@ val packIndexUrl: String = providers.gradleProperty("packIndexUrl").orElse("").g
 
 fun quoted(value: String) = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
+// Release signing key (docs/releasing.md). Read from the environment so the key and its password
+// never live in the repository. Without them, release builds are unsigned.
+val releaseKeystore: String? = providers.environmentVariable("QUIL_KEYSTORE").orNull
+val releaseKeystorePassword: String? = providers.environmentVariable("QUIL_KEYSTORE_PASSWORD").orNull
+
 android {
     namespace = "com.masud.keyboard"
     // Current AndroidX requires API 37.1+ to compile against; targetSdk stays at 37.
@@ -30,6 +35,17 @@ android {
         buildConfigField("String", "PACK_INDEX_URL", quoted(packIndexUrl))
     }
 
+    signingConfigs {
+        if (releaseKeystore != null && releaseKeystorePassword != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = releaseKeystorePassword
+                keyAlias = "quil"
+                keyPassword = releaseKeystorePassword
+            }
+        }
+    }
+
     buildTypes {
         debug {
             buildConfigField("boolean", "PERF_LOGGING", "true")
@@ -44,6 +60,7 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("boolean", "PERF_LOGGING", "false")
+            signingConfig = signingConfigs.findByName("release")
         }
         // Optimised like release, signed with the debug key, with timing logs on: use this to
         // measure the performance baseline (docs/performance-baseline.md).

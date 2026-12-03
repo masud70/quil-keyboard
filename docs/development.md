@@ -28,7 +28,7 @@ Phases 1 (Foundation) and 2 (Themes and appearance) are built and tested on a Re
 | FR-50 to FR-53 Height, number row, key spacing, label size, key preview, one-handed mode | Done; tested on the phone. With the number row on, a digit's long press offers the same digit in the other enabled languages (১ for 1), and the letters no longer offer digits. Key corners are adjustable too |
 | FR-54 Keypress sound and vibration, each with a strength setting | Done; vibration tested on the phone |
 | FR-10, FR-11 English and Bangla on by default; languages turned on and off in settings | Done; tested on the phone |
-| FR-12 Bundled English and Bangla packs; other packs download on demand | Done. French, German, Spanish, and phonetic packs for Hindi, Marathi, Gujarati, Punjabi, Telugu, Kannada, Malayalam, Tamil and Russian ([docs/phonetic-schemes.md](phonetic-schemes.md)); download, install, use and removal tested on both phones against a local test server. Not yet published: set `packIndexUrl` when the packs are on GitHub Releases ([docs/language-packs.md](language-packs.md)) |
+| FR-12 Bundled English and Bangla packs; other packs download on demand | Done. French, German, Spanish, and phonetic packs for Hindi, Marathi, Gujarati, Punjabi, Telugu, Kannada, Malayalam, Tamil and Russian ([docs/phonetic-schemes.md](phonetic-schemes.md)); published to the `language-packs` GitHub release by a workflow; download and install tested on a release build ([docs/language-packs.md](language-packs.md)) |
 | FR-13 Switch language with the globe key or a slide on the space bar; space bar shows the language | Done with the slide: the space bar shows the language between ‹ › marks. There is no globe key (dropped as unnecessary); holding the space bar opens the keyboard picker. Tested on the phone |
 | FR-20 Avro phonetic input | Done; all 414 cases of the reference Avro test suite match. Tested on the phone |
 | FR-21 Converted word previews in the strip, with the Roman text as an option | Done; tested on the phone |
@@ -61,7 +61,7 @@ adb logcat -s KeyboardPerf:I      # performance timings (debug and profile build
 
 `:app:preBuild` depends on `:core:test`, so a layout, theme or language pack file with a missing or misspelled key fails the build.
 
-Release builds offer language downloads only when built with `-PpackIndexUrl=https://...` (see [docs/language-packs.md](language-packs.md)).
+Builds download languages from the address in `gradle.properties` (`packIndexUrl`, see [docs/language-packs.md](language-packs.md)). Signed release builds need the release key in the environment; the **Release** workflow builds and publishes them ([docs/releasing.md](releasing.md)).
 
 Settings are shared between the settings app (its own `:settings` process) and the keyboard through a multi-process DataStore, so changes reach the keyboard immediately.
 
@@ -98,6 +98,7 @@ docs/   Decisions, layout and theme file formats, licence register, performance 
 
 - [docs/decisions.md](decisions.md): answers to the open questions in the requirements
 - [docs/language-packs.md](language-packs.md): downloadable language packs: checks, formats, publishing
+- [docs/releasing.md](releasing.md): publishing the app, and the signing key
 - [docs/phonetic-schemes.md](phonetic-schemes.md): how to type the downloadable phonetic languages
 - [docs/suggestions.md](suggestions.md): word suggestions, autocorrect, learning, and how they are measured
 - [docs/layout-format.md](layout-format.md): how to write a layout file

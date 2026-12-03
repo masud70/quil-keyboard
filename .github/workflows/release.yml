@@ -1,0 +1,88 @@
+# Builds the signed app and publishes it as a GitHub release (docs/releasing.md).
+# Start it from the Actions tab: Release → Run workflow. It releases the version in
+# app/build.gradle.kts (versionName), tagged v<versionName>, as the latest release.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the version
+        run: |
+          VERSION=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          [ -n "$VERSION" ] || { echo "::error::No versionName in app/build.gradle.kts"; exit 1; }
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "::error::v$VERSION is already released. Raise versionCode and versionName in app/build.gradle.kts first."
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Unpack the signing key
+        env:
+          RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE }}
+        run: |
+          [ -n "$RELEASE_KEYSTORE" ] || { echo "::error::The RELEASE_KEYSTORE secret is not set (docs/releasing.md)"; exit 1; }
+          echo "$RELEASE_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          echo "QUIL_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android platform 37.2
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2"
+
+      - name: Test and build
+        env:
+          QUIL_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+        run: ./gradlew check assembleRelease
+
+      - name: Check the signature
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          [ -f "$APK" ] || { echo "::error::No signed APK was built. Is RELEASE_KEYSTORE_PASSWORD set?"; exit 1; }
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          CERT=$("$APKSIGNER" verify --print-certs "$APK" | sed -n 's/^.*certificate SHA-256 digest: //p' | head -1)
+          [ -n "$CERT" ] || { echo "::error::The APK is not signed"; exit 1; }
+          cp "$APK" "quil-keyboard-$VERSION.apk"
+          echo "CERT=$CERT" >> "$GITHUB_ENV"
+          echo "SHA=$(sha256sum "quil-keyboard-$VERSION.apk" | cut -d' ' -f1)" >> "$GITHUB_ENV"
+
+      - name: Publish
+        run: |
+          SITE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+          cat > notes.md <<NOTES
+          Quil Keyboard $VERSION for Android 8.0 or later.
+
+          **To install:** download \`quil-keyboard-$VERSION.apk\` below and open it on your phone. If Android asks, allow your browser or file manager to install apps. Then open Quil Keyboard and follow the setup steps. [Getting started]($SITE/get-started.html)
+
+          Updating: install the new file over the old one. Your settings and learned words are kept.
+
+          <details><summary>Checksums</summary>
+
+          - File SHA-256: \`$SHA\`
+          - Signing certificate SHA-256: \`$CERT\`
+
+          </details>
+          NOTES
+          gh release create "v$VERSION" "quil-keyboard-$VERSION.apk" \
+            --target "$GITHUB_SHA" --latest \
+            --title "Quil Keyboard $VERSION" --notes-file notes.md
