@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "quil_light",
+  "name": "Quil Light",
+  "colors": {
+    "background": "#E6E7F6",
+    "key": "#FFFFFF",
+    "functionKey": "#C9CCEE",
+    "keyPressed": "#B3B7E8",
+    "label": "#16182E",
+    "hint": "#5B60A3",
+    "accent": "#F5A524",
+    "accentLabel": "#16182E",
+    "popupBackground": "#FFFFFF",
+    "keyBorder": "#C9CCEE"
+  },
+  "keyBorderWidthDp": 0.0,
+  "cornerRadiusDp": 8.0,
+  "font": "system",
+  "backgroundImage": null
+}

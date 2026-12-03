@@ -1,0 +1,96 @@
+---
+layout: default
+title: Get started
+description: How to install Quil Keyboard, turn it on, and use suggestions, languages, emoji and settings.
+---
+
+# Get started
+
+## Install
+
+Quil Keyboard needs **Android 8.0 or later**. It is not on Google Play yet. To install it:
+
+1. Download the latest `.apk` file from the [Releases page](https://github.com/{{ site.repository }}/releases/latest).
+2. Open the file on your phone. If Android asks, allow your browser or file manager to install apps.
+3. Tap **Install**.
+
+## Set up
+
+Open **Quil Keyboard** from your app list. The setup screen walks you through three steps:
+
+1. **Turn on the keyboard.** Tap **Open settings** and switch on Quil Keyboard.
+2. **Make it your keyboard.** Tap **Choose keyboard** and pick Quil Keyboard.
+3. **Try it.** Type in the fields on the screen to see the keyboard for text, email, web addresses, numbers and passwords.
+
+> **About Android's warning:** when you turn on any keyboard that isn't built into your phone, Android warns that it could collect what you type. Every such keyboard gets this warning. Quil Keyboard does not collect anything; see [Privacy]({{ '/privacy.html' | relative_url }}).
+
+## Suggestions and autocorrect
+
+- The bar above the keys shows **three suggestions**. Tap one to use it.
+- When the keyboard opens and after each word, the bar suggests your **next word**.
+- **Space** corrects an obviously misspelled word (`teh` → the). If you meant what you typed, press **Backspace** once straight away to undo the correction.
+- New words you type, such as names, are **learned** after you use them twice. Undoing a correction learns the word straight away.
+
+## Languages
+
+- English and Bangla are built in. Turn languages on or off in **Settings → Languages**.
+- More languages are free downloads: **Languages → More languages → Find languages**.
+- **Slide left or right on the space bar** to switch between your languages. The space bar shows the current one, with small ‹ › marks when there's another to switch to.
+- **Hold the space bar** to switch to a different keyboard app.
+
+Each language has its own typing guide: see [all languages]({{ '/languages.html' | relative_url }}).
+
+## Emoji
+
+- Tap the **smiley key** next to **?123**.
+- Scroll through the emoji, or tap a category along the top. The ones you used recently come first.
+- **Hold** an emoji with a small corner mark to choose a **skin tone**. Lift your finger, then tap the tone, or slide to it and release.
+- Tap **ABC** to go back to the letters.
+
+## Numbers and symbols
+
+- Tap **?123** for numbers and symbols, and **=\<** for more symbols.
+- **Hold** a letter in the top row to type its number, or hold a key for accented letters (è, ñ, ç …).
+- Turn on **Number row** in **Settings → Size and layout** to always see digits above the letters. Hold a digit there to type it in your other language: in Bangla, hold **1** for **১**.
+
+## Settings
+
+Open the Quil Keyboard app to change any of these. Changes apply straight away.
+
+| Setting | What you can do |
+|---|---|
+| **Languages** | Turn languages on or off, download more, and turn Bangla word suggestions on or off |
+| **Text correction** | Turn suggestions, autocorrect and next-word suggestions on or off. See and delete your **learned words**, or stop learning new ones |
+| **Themes** | Pick one of nine themes, including Quil Light and Quil Dark, or use one theme in light mode and another in dark mode. **Customise selected theme** to make your own with any colours, key shape, font and background picture |
+| **Size and layout** | Keyboard height, number row, key spacing, label size, key corners, key preview and one-handed mode |
+| **Sound and vibration** | Key sounds and vibration, each with its own strength |
+
+## Questions
+
+### How do I switch back to my old keyboard?
+
+Hold the space bar and choose another keyboard. You can also change it in your phone's **Settings → System → Keyboard**; the exact place varies by phone.
+
+### Autocorrect changed a word I typed on purpose.
+
+Press **Backspace** once, straight after the change, to put your word back. The keyboard learns it and won't change it again. To turn autocorrect off, go to **Settings → Text correction**.
+
+### In Bangla, I got a different word from what I expected.
+
+Press **Backspace** once straight after Space to get the exact Avro conversion, or tap the word you want in the suggestion bar. The keyboard remembers your choice. The [Bangla guide]({{ '/languages/bn.html' | relative_url }}) has more.
+
+### Some emoji are missing.
+
+The keyboard only shows emoji your phone can display, so older phones have fewer.
+
+### The keyboard is too tall or too short.
+
+Change **Keyboard height** in **Settings → Size and layout**. **One-handed mode** on the same screen makes it narrower.
+
+### How do I delete a word the keyboard learned?
+
+Go to **Settings → Text correction → Learned words** and tap **Delete** next to it, or **Delete all**.
+
+### Something doesn't work.
+
+[Report a problem](https://github.com/{{ site.repository }}/issues) and describe what happened, which phone you have, and which Android version. Please don't include anything private you typed.

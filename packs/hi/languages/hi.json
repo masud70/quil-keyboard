@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "hi",
+  "name": "Hindi",
+  "nativeName": "हिन्दी",
+  "locale": "hi",
+  "layout": "hi_phonetic",
+  "input": "phonetic",
+  "phoneticRules": "hi_phonetic",
+  "alternativeRules": ["hi_phonetic_open"]
+}

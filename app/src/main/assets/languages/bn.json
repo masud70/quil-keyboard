@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "bn",
+  "name": "Bangla",
+  "nativeName": "বাংলা",
+  "locale": "bn",
+  "layout": "bn_phonetic",
+  "input": "phonetic",
+  "phoneticRules": "avro",
+  "suggestions": "bn"
+}

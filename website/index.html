@@ -1,0 +1,87 @@
+---
+layout: default
+home: true
+title: Quil Keyboard
+description: A private Android keyboard for English, Bangla and 12 more languages, with smart suggestions, emoji and themes. Free and open source.
+---
+<section class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <img class="icon" src="{{ '/assets/img/quil-icon.svg' | relative_url }}" alt="Quil Keyboard icon">
+      <h1>Type in your language.<br>Keep it to yourself.</h1>
+      <p class="lead">Quil Keyboard is a free Android keyboard for English, Bangla and {{ site.language_count | minus: 2 }} more languages. Smart suggestions, emoji and themes, and everything you type stays on your phone.</p>
+      <div class="buttons">
+        <a class="button primary" href="https://github.com/{{ site.repository }}/releases/latest">Download for Android</a>
+        <a class="button secondary" href="{{ '/get-started.html' | relative_url }}">Get started</a>
+      </div>
+      <p class="note">Free and open source · Android 8.0 or later · No ads, no account</p>
+    </div>
+    <div class="shots">
+      <img src="{{ '/assets/img/screenshots/english.png' | relative_url }}" alt="Typing English with word suggestions">
+      <img src="{{ '/assets/img/screenshots/bangla.png' | relative_url }}" alt="Typing Bangla phonetically">
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <h2>Everything a keyboard should do</h2>
+    <p class="sub">And nothing it shouldn't.</p>
+    <div class="features">
+      <div class="card"><div class="emoji">✍️</div><h3>Smart suggestions</h3><p>Word completions, spelling corrections and a guess at your next word, all worked out on your phone.</p></div>
+      <div class="card"><div class="emoji">↩️</div><h3>Autocorrect you can undo</h3><p>Space fixes a misspelled word. Press Backspace straight after to get your own spelling back.</p></div>
+      <div class="card"><div class="emoji">অ</div><h3>Bangla the Avro way</h3><p>Type <code>apni kemon achen</code> and get আপনি কেমন আছেন. Everyday spellings work too.</p></div>
+      <div class="card"><div class="emoji">😀</div><h3>Emoji</h3><p>Nearly 2,000 emoji by category, the ones you use most first, and skin tones.</p></div>
+      <div class="card"><div class="emoji">🎨</div><h3>Make it yours</h3><p>Nine themes or your own colours, fonts and photo. Change height, spacing and corners, or add a number row.</p></div>
+      <div class="card"><div class="emoji">🔒</div><h3>Private by design</h3><p>No ads, no account, no tracking. What you type is never sent anywhere.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block alt">
+  <div class="wrap">
+    <h2>See it in action</h2>
+    <p class="sub">Light or dark, English or Bangla.</p>
+    <div class="gallery">
+      <figure><img src="{{ '/assets/img/screenshots/english.png' | relative_url }}" alt="Typing English with word suggestions"><figcaption>English</figcaption></figure>
+      <figure><img src="{{ '/assets/img/screenshots/bangla.png' | relative_url }}" alt="Typing Bangla phonetically"><figcaption>Bangla</figcaption></figure>
+      <figure><img src="{{ '/assets/img/screenshots/emoji.png' | relative_url }}" alt="The emoji panel"><figcaption>Emoji</figcaption></figure>
+      <figure><img src="{{ '/assets/img/screenshots/themes.png' | relative_url }}" alt="Choosing a theme"><figcaption>Themes</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <h2>{{ site.language_count }} languages</h2>
+    <p class="sub">English and Bangla are built in. The others are small free downloads. Each language has a guide to typing it.</p>
+    <div class="chips">
+      <a class="chip" href="{{ '/languages/en.html' | relative_url }}">English</a>
+      <a class="chip" href="{{ '/languages/bn.html' | relative_url }}">বাংলা <small>Bangla</small></a>
+      <a class="chip" href="{{ '/languages/hi.html' | relative_url }}">हिन्दी <small>Hindi</small></a>
+      <a class="chip" href="{{ '/languages/mr.html' | relative_url }}">मराठी <small>Marathi</small></a>
+      <a class="chip" href="{{ '/languages/gu.html' | relative_url }}">ગુજરાતી <small>Gujarati</small></a>
+      <a class="chip" href="{{ '/languages/pa.html' | relative_url }}">ਪੰਜਾਬੀ <small>Punjabi</small></a>
+      <a class="chip" href="{{ '/languages/te.html' | relative_url }}">తెలుగు <small>Telugu</small></a>
+      <a class="chip" href="{{ '/languages/kn.html' | relative_url }}">ಕನ್ನಡ <small>Kannada</small></a>
+      <a class="chip" href="{{ '/languages/ml.html' | relative_url }}">മലയാളം <small>Malayalam</small></a>
+      <a class="chip" href="{{ '/languages/ta.html' | relative_url }}">தமிழ் <small>Tamil</small></a>
+      <a class="chip" href="{{ '/languages/ru.html' | relative_url }}">Русский <small>Russian</small></a>
+      <a class="chip" href="{{ '/languages/fr.html' | relative_url }}">Français <small>French</small></a>
+      <a class="chip" href="{{ '/languages/de.html' | relative_url }}">Deutsch <small>German</small></a>
+      <a class="chip" href="{{ '/languages/es.html' | relative_url }}">Español <small>Spanish</small></a>
+    </div>
+  </div>
+</section>
+
+<section class="block alt">
+  <div class="wrap">
+    <div class="callout">
+      <div class="emoji">🔒</div>
+      <div>
+        <h3>What you type stays on your phone</h3>
+        <p>Suggestions, autocorrect and learning all work without the internet. The only time Quil Keyboard goes online is when you tap to download a language. <a href="{{ '/privacy.html' | relative_url }}">Read the privacy details</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>

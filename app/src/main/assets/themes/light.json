@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "light",
+  "name": "Light",
+  "colors": {
+    "background": "#E8EAED",
+    "key": "#FFFFFF",
+    "functionKey": "#D2D5DA",
+    "keyPressed": "#B9BDC4",
+    "label": "#1F1F1F",
+    "hint": "#5F6368",
+    "accent": "#1B6B50",
+    "accentLabel": "#FFFFFF",
+    "popupBackground": "#FFFFFF",
+    "keyBorder": "#C4C7CC"
+  },
+  "keyBorderWidthDp": 0.0,
+  "cornerRadiusDp": 6.0,
+  "font": "system",
+  "backgroundImage": null
+}

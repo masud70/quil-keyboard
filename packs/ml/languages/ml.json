@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "ml",
+  "name": "Malayalam",
+  "nativeName": "മലയാളം",
+  "locale": "ml",
+  "layout": "ml_phonetic",
+  "input": "phonetic",
+  "phoneticRules": "ml_phonetic"
+}

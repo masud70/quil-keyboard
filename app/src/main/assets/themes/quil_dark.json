@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "quil_dark",
+  "name": "Quil Dark",
+  "colors": {
+    "background": "#1B1F5E",
+    "key": "#2A2F8F",
+    "functionKey": "#222678",
+    "keyPressed": "#3D43B4",
+    "label": "#FFFFFF",
+    "hint": "#B8BBF2",
+    "accent": "#F5A524",
+    "accentLabel": "#16182E",
+    "popupBackground": "#353BA8",
+    "keyBorder": "#3D43B4"
+  },
+  "keyBorderWidthDp": 0.0,
+  "cornerRadiusDp": 8.0,
+  "font": "system",
+  "backgroundImage": null
+}

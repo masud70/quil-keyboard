@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "dark",
+  "name": "Dark",
+  "colors": {
+    "background": "#1E1F22",
+    "key": "#3C3E42",
+    "functionKey": "#2B2D30",
+    "keyPressed": "#5A5D63",
+    "label": "#E8EAED",
+    "hint": "#A4A9AF",
+    "accent": "#5CC29C",
+    "accentLabel": "#0B1F17",
+    "popupBackground": "#46494E",
+    "keyBorder": "#55585D"
+  },
+  "keyBorderWidthDp": 0.0,
+  "cornerRadiusDp": 6.0,
+  "font": "system",
+  "backgroundImage": null
+}

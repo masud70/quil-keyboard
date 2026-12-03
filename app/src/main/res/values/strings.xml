@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Quil Keyboard</string>
+    <string name="ime_name">Quil Keyboard</string>
+    <string name="subtype_english">English</string>
+
+    <!-- Enter key labels (FR-01) -->
+    <string name="enter_done">Done</string>
+    <string name="enter_go">Go</string>
+    <string name="enter_send">Send</string>
+    <string name="enter_next">Next</string>
+    <string name="enter_previous">Prev</string>
+
+    <!-- Onboarding (FR-60) -->
+    <string name="onboarding_title">Set up your keyboard</string>
+    <string name="onboarding_privacy">Everything you type stays on this phone. The app goes online only to download languages you choose.</string>
+    <string name="step_enable_title">Turn on the keyboard</string>
+    <string name="step_enable_body">Switch on Quil Keyboard in your phone\'s keyboard settings.</string>
+    <string name="step_enable_action">Open settings</string>
+    <string name="step_default_title">Make it your keyboard</string>
+    <string name="step_default_body">Choose Quil Keyboard as the keyboard you type with.</string>
+    <string name="step_default_action">Choose keyboard</string>
+    <string name="step_try_title">Try it</string>
+    <string name="step_try_body">Each field below asks for a different keyboard.</string>
+    <string name="step_done">Done</string>
+    <string name="all_set">You\'re all set.</string>
+
+    <string name="try_text">Message</string>
+    <string name="try_email">Email</string>
+    <string name="try_url">Web address</string>
+    <string name="try_number">Number</string>
+    <string name="try_phone">Phone</string>
+    <string name="try_password">Password</string>
+
+    <!-- Settings home -->
+    <string name="back">Back</string>
+    <string name="home_setup_title">Finish setting up</string>
+    <string name="home_setup_body">Quil Keyboard is not your keyboard yet.</string>
+    <string name="home_themes">Themes</string>
+    <string name="home_appearance">Size and layout</string>
+    <string name="home_appearance_body">Height, number row, key spacing, one-handed mode</string>
+    <string name="home_feedback">Sound and vibration</string>
+    <string name="home_setup">Keyboard setup</string>
+    <string name="home_setup_body_done">Enabled and chosen as your keyboard</string>
+    <string name="home_try">Try the keyboard here</string>
+    <string name="off">Off</string>
+
+    <!-- Languages (FR-10 to FR-13) -->
+    <string name="home_languages">Languages</string>
+    <string name="emoji_recent">Recently used</string>
+    <string name="home_suggestions">Text correction</string>
+    <string name="suggestions_show">Suggestions</string>
+    <string name="suggestions_show_summary">Show completions and corrections above the keys while you type English</string>
+    <string name="suggestions_autocorrect">Autocorrect</string>
+    <string name="suggestions_autocorrect_summary">Space fixes a misspelled word. Press Backspace straight after to undo.</string>
+    <string name="suggestions_next_word">Next-word suggestions</string>
+    <string name="suggestions_next_word_summary">After a word, suggest the word that usually comes next</string>
+    <string name="suggestions_learn">Learn new words</string>
+    <string name="suggestions_learn_summary">Remember words you type that aren\'t in the dictionary, and suggest them. Never in password or private fields.</string>
+    <string name="suggestions_learned">Learned words</string>
+    <string name="suggestions_learned_none">No words learned yet. A new word is learned after you type it twice, or when you undo an autocorrection.</string>
+    <string name="suggestions_learned_delete">Delete</string>
+    <string name="suggestions_learned_clear">Delete all</string>
+    <string name="suggestions_learned_clear_title">Delete all learned words for this language?</string>
+    <string name="suggestions_privacy">Suggestions are worked out on this phone, and learned words stay on it. Nothing you type is sent anywhere.</string>
+    <string name="languages_switch_hint">Switch between enabled languages by sliding sideways on the space bar.</string>
+    <string name="languages_phonetic">Phonetic: type it with English letters</string>
+    <string name="languages_direct">Standard keyboard</string>
+    <string name="languages_downloaded">%1$s · downloaded, version %2$d</string>
+    <string name="languages_remove">Remove</string>
+    <string name="languages_remove_title">Remove %1$s?</string>
+    <string name="languages_remove_body">The language is turned off and its files are deleted. You can download it again later.</string>
+    <string name="languages_more">More languages</string>
+    <string name="languages_more_body">Gets the list of languages from %1$s. Only the list and the languages you choose are downloaded. Nothing you type is ever sent.</string>
+    <string name="languages_find">Find languages</string>
+    <string name="languages_finding">Looking for languages…</string>
+    <string name="languages_retry">Try again</string>
+    <string name="languages_none">No other languages to download right now.</string>
+    <string name="languages_not_configured">This build of the app has no download source for languages.</string>
+    <string name="languages_download">Download</string>
+    <string name="languages_update">Update</string>
+    <string name="languages_size">%1$s · %2$s licence</string>
+    <plurals name="languages_skipped">
+        <item quantity="one">One language in the list can\'t be used by this version of the app.</item>
+        <item quantity="other">%1$d languages in the list can\'t be used by this version of the app.</item>
+    </plurals>
+    <string name="languages_phonetic_section">Phonetic typing</string>
+    <string name="languages_suggestions">Word suggestions</string>
+    <string name="languages_suggestions_summary">Suggest dictionary words while you type, and use the best one when you press space</string>
+
+    <!-- Themes (FR-40, FR-41) -->
+    <string name="themes_follow_system">Match system dark mode</string>
+    <string name="themes_follow_system_body">Use one theme in light mode and another in dark mode.</string>
+    <string name="themes_light_slot">Light mode</string>
+    <string name="themes_dark_slot">Dark mode</string>
+    <string name="themes_builtin">Built-in</string>
+    <string name="themes_custom">Your themes</string>
+    <string name="themes_customise">Customise selected theme</string>
+    <string name="themes_new_name">%1$s (custom)</string>
+    <string name="theme_selected">Selected</string>
+
+    <!-- Theme editor (FR-42 to FR-46) -->
+    <string name="editor_title_new">New theme</string>
+    <string name="editor_title_edit">Edit theme</string>
+    <string name="editor_name">Name</string>
+    <string name="editor_colours">Colours</string>
+    <string name="editor_shape">Keys</string>
+    <string name="editor_corner_radius">Corner roundness</string>
+    <string name="editor_border_width">Border width</string>
+    <string name="editor_font">Font</string>
+    <string name="editor_background">Background picture</string>
+    <string name="editor_background_choose">Choose picture</string>
+    <string name="editor_background_change">Change picture</string>
+    <string name="editor_background_remove">Remove</string>
+    <string name="editor_background_dim">Darken picture</string>
+    <string name="editor_save">Save</string>
+    <string name="editor_delete">Delete theme</string>
+    <string name="editor_delete_confirm">Delete “%1$s”?</string>
+    <string name="editor_discard_title">Discard changes?</string>
+    <string name="editor_discard">Discard</string>
+    <string name="editor_keep_editing">Keep editing</string>
+    <string name="editor_low_contrast">Key labels may be hard to read (contrast %1$s:1, aim for 4.5:1).</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="ok">OK</string>
+
+    <string name="colour_background">Background</string>
+    <string name="colour_key">Keys</string>
+    <string name="colour_function_key">Function keys</string>
+    <string name="colour_key_pressed">Pressed key</string>
+    <string name="colour_label">Key labels</string>
+    <string name="colour_hint">Hints</string>
+    <string name="colour_accent">Accent (Enter key)</string>
+    <string name="colour_accent_label">Accent label</string>
+    <string name="colour_popup">Popups</string>
+    <string name="colour_key_border">Key borders</string>
+
+    <string name="picker_hue">Hue</string>
+    <string name="picker_saturation">Saturation</string>
+    <string name="picker_brightness">Brightness</string>
+    <string name="picker_opacity">Opacity</string>
+    <string name="picker_hex">Hex colour</string>
+    <string name="picker_hex_invalid">Use #RRGGBB or #AARRGGBB</string>
+
+    <string name="crop_title">Position picture</string>
+    <string name="crop_hint">Drag and pinch to choose the part behind the keys.</string>
+    <string name="crop_failed">This picture could not be opened.</string>
+
+    <!-- Appearance (FR-50 to FR-53) -->
+    <string name="appearance_height">Keyboard height</string>
+    <string name="appearance_number_row">Number row</string>
+    <string name="appearance_number_row_body">Always show digits above the letters.</string>
+    <string name="appearance_spacing">Key spacing</string>
+    <string name="appearance_label_size">Label size</string>
+    <string name="appearance_corners">Key corners</string>
+    <string name="appearance_key_popup">Key preview</string>
+    <string name="appearance_key_popup_body">Show an enlarged key while pressing.</string>
+    <string name="appearance_one_handed">One-handed mode</string>
+    <string name="appearance_one_handed_left">Left</string>
+    <string name="appearance_one_handed_right">Right</string>
+    <string name="appearance_reset">Reset to defaults</string>
+    <string name="percent">%1$d%%</string>
+
+    <!-- Feedback (FR-54) -->
+    <string name="feedback_sound">Sound on keypress</string>
+    <string name="feedback_volume">Volume</string>
+    <string name="feedback_vibration">Vibrate on keypress</string>
+    <string name="feedback_strength">Strength</string>
+    <string name="feedback_test">Test</string>
+    <string name="feedback_system_note">Sound follows your phone\'s touch sounds setting.</string>
+</resources>

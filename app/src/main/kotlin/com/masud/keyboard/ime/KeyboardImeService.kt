@@ -1,0 +1,965 @@
+package com.masud.keyboard.ime
+
+import android.content.res.Configuration
+import android.inputmethodservice.InputMethodService
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.util.Log
+import android.text.InputType
+import android.view.KeyEvent
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
+import com.masud.keyboard.R
+import com.masud.keyboard.core.emoji.EmojiCatalog
+import com.masud.keyboard.core.emoji.EmojiRecents
+import com.masud.keyboard.core.input.FieldInfo
+import com.masud.keyboard.core.input.FieldType
+import com.masud.keyboard.core.input.KeyboardMode
+import com.masud.keyboard.core.input.KeyboardModeSelector
+import com.masud.keyboard.core.input.PhoneticComposer
+import com.masud.keyboard.core.input.WordComposer
+import com.masud.keyboard.core.input.previousWord
+import com.masud.keyboard.core.input.ShiftController
+import com.masud.keyboard.core.input.ShiftState
+import com.masud.keyboard.core.language.BundledLanguages
+import com.masud.keyboard.core.language.InputMethod
+import com.masud.keyboard.core.layout.KeyDef
+import com.masud.keyboard.core.layout.KeyType
+import com.masud.keyboard.core.layout.KeyboardLayout
+import com.masud.keyboard.core.layout.LayoutKind
+import com.masud.keyboard.core.layout.NumberRow
+import com.masud.keyboard.core.settings.KeyboardSettings
+import com.masud.keyboard.core.settings.Languages
+import com.masud.keyboard.core.settings.OneHandedMode
+import com.masud.keyboard.core.suggest.KeyProximity
+import com.masud.keyboard.core.suggest.LearnedWords
+import com.masud.keyboard.core.suggest.PendingLearning
+import com.masud.keyboard.core.suggest.WordSuggester
+import com.masud.keyboard.data.Dictionaries
+import com.masud.keyboard.data.Emojis
+import com.masud.keyboard.data.Language
+import com.masud.keyboard.data.LanguagePacks
+import com.masud.keyboard.data.LearnedStore
+import com.masud.keyboard.data.SettingsStore
+import com.masud.keyboard.data.Themes
+import com.masud.keyboard.keyboard.KeyboardStyle
+import com.masud.keyboard.keyboard.KeyboardView
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.Locale
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+
+/**
+ * The keyboard service. Routes key presses from [KeyboardView] to the focused text field
+ * through InputConnection, and owns the keyboard state: language, layout, sheet, shift and the
+ * word being composed phonetically.
+ */
+class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
+
+    private lateinit var layouts: LayoutRepository
+    private var keyboardView: KeyboardView? = null
+
+    private val shift = ShiftController()
+    private var fieldInfo = FieldInfo()
+    private lateinit var mode: KeyboardMode
+    private var sheetId = KeyboardLayout.SHEET_LETTERS
+
+    private val layout: KeyboardLayout get() = layouts.get(mode.layoutId, fieldLanguage)
+
+    private lateinit var scope: CoroutineScope
+    private lateinit var feedback: KeyFeedback
+
+    /** Latest settings; null until the store has been read once. */
+    private var settings: KeyboardSettings? = null
+    private var style: KeyboardStyle? = null
+
+    private var languages = Languages()
+
+    /** Set while the field types a phonetic language (FR-20); holds the word being typed. */
+    private var composer: PhoneticComposer? = null
+
+    /** The phonetic language whose data suggests words (FR-23, FR-32); null when suggestions are off. */
+    private var suggestionLanguage: Language? = null
+
+    /** The word before the phonetic word being typed, read once when the word starts. */
+    private var phoneticContext: String? = null
+
+    /** Dictionary lookups take a few milliseconds, so they run here, one at a time. */
+    private val suggestionThread: ExecutorService = Executors.newSingleThreadExecutor { r ->
+        Thread(r, "suggestions").apply { priority = Thread.NORM_PRIORITY - 1 }
+    }
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    /** The newest Roman word waiting for suggestions; older requests are skipped. */
+    @Volatile
+    private var latestRoman = ""
+
+    /** What the strip shows now, so a tap commits exactly that. */
+    private var stripItems: List<String> = emptyList()
+
+    /**
+     * Set while the field types a direct language with suggestion data (FR-30 to FR-32); the
+     * word being typed is then composing text, so Space can replace it.
+     */
+    private var wordLanguage: Language? = null
+    private val words = WordComposer()
+    private var proximity = KeyProximity.QWERTY
+
+    /** The word before the one being typed, read once when the word starts. */
+    private var wordContext: String? = null
+
+    @Volatile
+    private var latestTyped = ""
+
+    /** Next-word predictions shown while no word is being typed (FR-32). */
+    private var predictions: List<String> = emptyList()
+    private var predictionRequest = 0
+
+    /** The last autocorrection, which Backspace straight after undoes (FR-31). */
+    private class Undo(val committed: String, val original: String)
+    private var undo: Undo? = null
+
+    /** Words whose autocorrection the user undid in this session; Space leaves them alone. */
+    private val keptAsTyped = HashSet<String>()
+
+    /** True right after a tapped suggestion added a space, which punctuation then replaces. */
+    private var autoSpace = false
+
+    /** Recently used emoji (FR-04), read when the service starts. */
+    private lateinit var emojiRecents: EmojiRecents
+
+    /** The user's learned words (FR-33): as last read from [LearnedStore], plus [pendingLearning]. */
+    private var learned = LearnedWords()
+
+    /** Learning not saved yet; saved in batches ([flushLearning]), not on every word. */
+    private val pendingLearning = PendingLearning()
+    private val flushLearningTask = Runnable { flushLearning() }
+
+    /** NFR-11: false in password and incognito fields, and when learning is turned off. */
+    private val mayLearn: Boolean get() = LearnedWords.mayLearn(fieldInfo, settings?.suggestions?.learnWords ?: true)
+
+    override fun onCreate() {
+        super.onCreate()
+        layouts = LayoutRepository(assets)
+        emojiRecents = Emojis.readRecents(this)
+        feedback = KeyFeedback(this)
+        selectMode()
+        scope = MainScope()
+        // Settings change in the settings app's process; DataStore delivers them here live.
+        scope.launch {
+            SettingsStore.get(this@KeyboardImeService).data.collect(::applySettings)
+        }
+        scope.launch {
+            LearnedStore.get(this@KeyboardImeService).data.collect { words ->
+                // Changes not saved yet still count.
+                learned = pendingLearning.applyTo(words)
+                applyLearnedWords()
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        flushLearning(wait = true)
+        scope.cancel()
+        suggestionThread.shutdownNow()
+        mainHandler.removeCallbacksAndMessages(null)
+        super.onDestroy()
+    }
+
+    override fun onCreateInputView(): View {
+        PerfLog.begin(PerfLog.Metric.CREATE_INPUT_VIEW_TO_DRAW)
+        val view = KeyboardView(this).apply { listener = this@KeyboardImeService }
+        // Keep keys clear of the navigation bar on edge-to-edge devices.
+        ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
+            v.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom)
+            insets
+        }
+        keyboardView = view
+        // Until DataStore delivers, read the small settings file directly, so the first frame
+        // already has the chosen theme. (Blocking on DataStore here deadlocks on a cold start.)
+        val current = settings ?: SettingsStore.readSnapshot(this)
+        style = null
+        applySettings(current)
+        return view
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // Dark mode may have changed, which picks a different theme when following the system.
+        settings?.let { style = null; applySettings(it) }
+    }
+
+    private fun applySettings(new: KeyboardSettings) {
+        val old = settings
+        settings = new
+        feedback.settings = new.feedback
+        if (old != null && old.languages.packsRevision != new.languages.packsRevision) {
+            // The settings app downloaded, updated or removed a language pack (FR-12).
+            LanguagePacks.invalidate()
+            layouts.clearDownloaded()
+            Dictionaries.clearDownloaded()
+        }
+        val newLanguages = new.languages.available { LanguagePacks.find(this, it) != null }
+        val languageChanged = newLanguages.active != languages.active
+        languages = newLanguages
+        if (languageChanged ||
+            old?.appearance?.numberRow != new.appearance.numberRow ||
+            old?.languages?.phoneticSuggestions != new.languages.phoneticSuggestions ||
+            old?.suggestions != new.suggestions ||
+            old?.languages?.packsRevision != new.languages.packsRevision
+        ) {
+            finishComposing()
+            selectMode()
+            sheetId = mode.sheetId
+            render()
+        }
+        val view = keyboardView ?: return
+        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        val theme = Themes.catalog(this, new).resolve(new.theme, night)
+        val previous = style
+        if (previous == null || previous.theme != theme || previous.appearance != new.appearance) {
+            style = KeyboardStyle.resolve(this, theme, new.appearance, previous).also(view::setStyle)
+            render()
+        }
+    }
+
+    /**
+     * Only the keyboard (strip and keys) is touchable and pushes the app's content up; the
+     * headroom above it (for key previews and popups) lets touches through to the app.
+     */
+    override fun onComputeInsets(outInsets: Insets) {
+        super.onComputeInsets(outInsets)
+        val view = keyboardView ?: return
+        if (isFullscreenMode || !view.isShown) return
+        val location = IntArray(2)
+        view.getLocationInWindow(location)
+        val top = location[1] + view.headroom.toInt()
+        outInsets.contentTopInsets = top
+        outInsets.visibleTopInsets = top
+        outInsets.touchableInsets = Insets.TOUCHABLE_INSETS_REGION
+        outInsets.touchableRegion.set(0, top, view.width, location[1] + view.height)
+    }
+
+    override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
+        PerfLog.begin(PerfLog.Metric.START_INPUT_TO_DRAW)
+        super.onStartInputView(info, restarting)
+        composer?.clear()
+        resetWords()
+        keyboardView?.showEmoji(null)
+        fieldInfo = EditorInfoMapper.map(info.inputType, info.imeOptions)
+        selectMode()
+        sheetId = mode.sheetId
+        shift.reset()
+        updateAutoCaps()
+        render()
+        // The strip is never empty when the keyboard opens: it offers words for where the cursor is.
+        requestPredictions()
+    }
+
+    override fun onFinishInputView(finishingInput: Boolean) {
+        keyboardView?.cancelPress()
+        finishComposing()
+        flushLearning()
+        super.onFinishInputView(finishingInput)
+    }
+
+    override fun onUpdateSelection(
+        oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int,
+        candidatesStart: Int, candidatesEnd: Int,
+    ) {
+        super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        // The cursor moved away from the word being composed (a tap elsewhere, or the app
+        // changed the text): keep the word as it is and start fresh.
+        val c = composer
+        if (c != null && c.isComposing && (candidatesEnd < 0 || newSelStart != newSelEnd || newSelEnd != candidatesEnd)) {
+            c.clear()
+            currentInputConnection?.finishComposingText()
+            updateStrip()
+        }
+        if (words.isComposing && (candidatesEnd < 0 || newSelStart != newSelEnd || newSelEnd != candidatesEnd)) {
+            words.clear()
+            currentInputConnection?.finishComposingText()
+            updateStrip()
+        }
+        val before = shift.state
+        updateAutoCaps()
+        if (shift.state != before) render()
+    }
+
+    // --- KeyboardView.Listener ---
+
+    override fun onKeyDown(key: KeyDef) = feedback.onKeyDown(key.type)
+
+    override fun onOneHandedModeChange(mode: OneHandedMode) {
+        scope.launch {
+            SettingsStore.get(this@KeyboardImeService).updateData {
+                it.copy(appearance = it.appearance.copy(oneHanded = mode))
+            }
+        }
+    }
+
+    override fun onText(text: String) {
+        if (wordLanguage != null) {
+            typeWithSuggestions(text)
+            return
+        }
+        val c = composer
+        if (c != null && sheetId != KeyboardLayout.SHEET_LETTERS && text == AVRO_CHANDRABINDU) {
+            // `^` is Avro's chandrabindu; from the symbols page it joins the word (cha^d → চাঁদ),
+            // then the letters come back for the rest of the word.
+            typePhonetic(c, text)
+            showSheet(KeyboardLayout.SHEET_LETTERS)
+            return
+        }
+        if (c != null && c.isComposing && sheetId != KeyboardLayout.SHEET_LETTERS && text == AVRO_BACKTICK) {
+            // Avro uses ` inside words: t`` is ৎ. The symbols page stays, for the second one.
+            typePhonetic(c, text)
+            return
+        }
+        if (c == null || sheetId != KeyboardLayout.SHEET_LETTERS) {
+            commitLiteral(text)
+            return
+        }
+        typePhonetic(c, text)
+    }
+
+    /** Phonetic: the letter joins the word, which is converted as a whole. */
+    private fun typePhonetic(c: PhoneticComposer, text: String) {
+        undo = null
+        if (!c.isComposing) {
+            phoneticContext = previousWord(currentInputConnection?.getTextBeforeCursor(CONTEXT_LENGTH, 0) ?: "")
+            predictions = emptyList()
+        }
+        c.type(text)
+        currentInputConnection?.setComposingText(c.text, 1)
+        updateStrip()
+        requestSuggestions()
+        afterCharacter()
+    }
+
+    /** Long-press alternates type exactly what they show (an accented letter joins the word). */
+    override fun onAlternateText(text: String) {
+        val c = composer
+        when {
+            wordLanguage != null -> typeWithSuggestions(text)
+            // ঁ on a long-press joins the phonetic word as Avro's `^`, so the word converts whole.
+            c != null && text == CHANDRABINDU -> typePhonetic(c, AVRO_CHANDRABINDU)
+            else -> commitLiteral(text)
+        }
+    }
+
+    /** FR-30, FR-31: letters build the word; anything else ends it, with autocorrect. */
+    private fun typeWithSuggestions(text: String) {
+        val ic = currentInputConnection ?: return
+        undo = null
+        if (words.accepts(text)) {
+            if (!words.isComposing) {
+                wordContext = previousWord(ic.getTextBeforeCursor(CONTEXT_LENGTH, 0) ?: "")
+                predictions = emptyList()
+            }
+            autoSpace = false
+            words.type(text)
+            ic.setComposingText(words.text, 1)
+            requestWordSuggestions()
+            afterCharacter()
+            return
+        }
+        if (words.isComposing) {
+            commitWord(text)
+        } else {
+            // "word " from a tapped suggestion, then "." gives "word. ".
+            if (autoSpace && text.length == 1 && text[0] in ".,!?;:" && ic.getTextBeforeCursor(1, 0) == " ") {
+                ic.deleteSurroundingText(1, 0)
+                ic.commitText("$text ", 1)
+            } else {
+                ic.commitText(text, 1)
+            }
+            autoSpace = false
+            predictions = emptyList()
+        }
+        updateStrip()
+        afterCharacter()
+    }
+
+    /**
+     * Commits the word being typed and [separator]: the autocorrection if there is one and
+     * autocorrect is on, else the word as typed. Remembers what to restore for Backspace.
+     */
+    private fun commitWord(separator: String) {
+        val ic = currentInputConnection ?: return
+        val typed = words.text
+        val result = words.suggestions ?: suggestNow(typed)
+        val fix = result?.takeIf { it.autocorrected && autocorrects && typed.lowercase() !in keptAsTyped }?.commit
+        val commit = fix ?: typed
+        ic.commitText(commit + separator, 1)
+        undo = if (fix != null) Undo(commit + separator, typed + separator) else null
+        if (fix == null) learn(typed, now = false)
+        words.clear()
+        latestTyped = ""
+    }
+
+    /**
+     * FR-33: counts a new word kept as typed, or learns it [now] (an undone autocorrection, or
+     * the typed word tapped in the strip). Never when [mayLearn] is false (NFR-11).
+     */
+    private fun learn(word: String, now: Boolean) {
+        val language = wordLanguage ?: suggestionLanguage ?: return
+        if (!mayLearn || !LearnedWords.isLearnable(word)) return
+        val known = Dictionaries.loadedWords(language)?.isKnown(word)
+            ?: Dictionaries.loadedPhonetic(language)?.isKnown(word)
+            ?: return
+        // Dictionary words need no learning, unless the user overruled a change to one (ill ↛ I'll).
+        if (!now && known) return
+        val change = PendingLearning.Change(language.id, word, learnNow = now)
+        pendingLearning.add(change)
+        val before = learned.learned(language.id).size
+        learned = PendingLearning.apply(learned, change)
+        // Suggestions use a newly learned word at once; the file is written later, in a batch.
+        if (learned.learned(language.id).size != before) applyLearnedWords()
+        mainHandler.removeCallbacks(flushLearningTask)
+        mainHandler.postDelayed(flushLearningTask, LEARNING_SAVE_DELAY_MS)
+    }
+
+    /**
+     * Saves waiting learning changes in one write, applied to the latest stored list so a word
+     * the settings app deleted meanwhile stays deleted. Runs at most every few seconds while
+     * typing, and when the keyboard closes; [wait] blocks briefly, for when the service stops.
+     */
+    private fun flushLearning(wait: Boolean = false) {
+        mainHandler.removeCallbacks(flushLearningTask)
+        if (pendingLearning.isEmpty) return
+        val changes = pendingLearning.drain()
+        val save: suspend () -> Unit = {
+            LearnedStore.get(this@KeyboardImeService).updateData { stored -> changes.fold(stored, PendingLearning::apply) }
+        }
+        if (wait) {
+            runBlocking { withTimeoutOrNull(SAVE_ON_STOP_TIMEOUT_MS) { save() } }
+        } else {
+            scope.launch { save() }
+        }
+    }
+
+    /** Gives the suggester the active language's learned words. */
+    private fun applyLearnedWords() {
+        val language = wordLanguage ?: suggestionLanguage ?: return
+        val phonetic = wordLanguage == null
+        val learned = learned
+        val proximity = proximity
+        // Loads the data on first use, off the main thread, so the first word has suggestions.
+        suggestionThread.execute {
+            try {
+                val start = SystemClock.uptimeMillis()
+                if (phonetic) {
+                    val loaded = Dictionaries.loadedPhonetic(language) != null
+                    val suggester = Dictionaries.phonetic(language, proximity)
+                    suggester.setUserWords(suggester.userWordList(learned, language.id))
+                    if (!loaded) PerfLog.log("loadSuggestions", start)
+                } else {
+                    val loaded = Dictionaries.loadedWords(language) != null
+                    Dictionaries.words(language, proximity).setUserWords(learned.asWordList(language.id))
+                    if (!loaded) PerfLog.log("loadSuggestions", start)
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not load suggestions for ${language.id}", e)
+            }
+        }
+    }
+
+    private val autocorrects: Boolean get() = settings?.suggestions?.autocorrect ?: true
+
+    /** Suggestions on this thread, for Space pressed before the background lookup finished. */
+    private fun suggestNow(typed: String): WordSuggester.Suggestions? {
+        val language = wordLanguage ?: return null
+        val suggester = Dictionaries.loadedWords(language) ?: return null
+        return try {
+            suggester.suggest(typed, wordContext)
+        } catch (e: Exception) {
+            Log.w(TAG, "Suggestions failed for ${language.id}", e)
+            null
+        }
+    }
+
+    private fun requestWordSuggestions() {
+        val language = wordLanguage ?: return
+        val typed = words.text
+        val context = wordContext
+        latestTyped = typed
+        val proximity = proximity
+        val typedAt = SystemClock.uptimeMillis()
+        suggestionThread.execute {
+            if (typed != latestTyped) return@execute
+            val result = try {
+                Dictionaries.words(language, proximity).suggest(typed, context)
+            } catch (e: Exception) {
+                Log.w(TAG, "Suggestions failed for ${language.id}", e)
+                return@execute
+            }
+            mainHandler.post {
+                if (wordLanguage === language && words.offer(typed, result)) {
+                    updateStrip()
+                    PerfLog.log("keyToSuggestions", typedAt)
+                }
+            }
+        }
+    }
+
+    /** After a word and a space, the likely next words (FR-32). */
+    private fun requestPredictions() {
+        val language = wordLanguage ?: suggestionLanguage ?: return
+        val phonetic = wordLanguage == null
+        predictions = emptyList()
+        if (settings?.suggestions?.nextWord == false) return
+        val ic = currentInputConnection ?: return
+        val previous = previousWord(ic.getTextBeforeCursor(CONTEXT_LENGTH, 0) ?: "")
+        val request = ++predictionRequest
+        val proximity = proximity
+        suggestionThread.execute {
+            if (request != predictionRequest) return@execute
+            val next = try {
+                if (phonetic) Dictionaries.phonetic(language, proximity).predict(previous) else Dictionaries.words(language, proximity).predict(previous)
+            } catch (e: Exception) {
+                Log.w(TAG, "Predictions failed for ${language.id}", e)
+                return@execute
+            }
+            mainHandler.post {
+                val current = wordLanguage ?: suggestionLanguage
+                if (request == predictionRequest && current === language && !words.isComposing && composer?.isComposing != true) {
+                    predictions = next
+                    updateStrip()
+                }
+            }
+        }
+    }
+
+    private fun resetWords() {
+        words.clear()
+        latestTyped = ""
+        predictions = emptyList()
+        predictionRequest++
+        undo = null
+        autoSpace = false
+    }
+
+    private fun commitLiteral(text: String) {
+        finishComposing()
+        currentInputConnection?.commitText(text, 1) ?: return
+        afterCharacter()
+    }
+
+    private fun afterCharacter() {
+        if (shift.state.isShifted) {
+            val before = shift.state
+            shift.onCharacterTyped()
+            if (shift.state != before) render()
+        }
+    }
+
+    override fun onKey(key: KeyDef) {
+        val ic = currentInputConnection ?: return
+        when (key.type) {
+            KeyType.SPACE -> {
+                if (wordLanguage != null && words.isComposing) {
+                    commitWord(" ")
+                } else {
+                    // Phonetic: when Space commits a suggested word instead of the exact
+                    // conversion (cha: চা, not ছা), Backspace straight after puts the conversion back.
+                    val c = composer
+                    val replaced = c?.takeIf { it.isComposing && suggestionLanguage != null && it.text != it.converted }
+                        ?.let { it.text to it.converted }
+                    finishComposing()
+                    ic.commitText(" ", 1)
+                    undo = replaced?.let { (shown, exact) -> Undo("$shown ", "$exact ") }
+                }
+                autoSpace = false
+                requestPredictions()
+                updateStrip()
+                // After a symbol and a space, go back to letters.
+                if (layout.kind == LayoutKind.TEXT && sheetId != KeyboardLayout.SHEET_LETTERS) {
+                    showSheet(KeyboardLayout.SHEET_LETTERS)
+                }
+            }
+            KeyType.BACKSPACE -> {
+                val c = composer
+                val u = undo
+                undo = null
+                autoSpace = false
+                if (wordLanguage != null && words.backspace()) {
+                    ic.setComposingText(words.text, 1)
+                    if (words.isComposing) requestWordSuggestions() else {
+                        ic.finishComposingText()
+                        latestTyped = ""
+                    }
+                    updateStrip()
+                } else if (u != null && ic.getTextBeforeCursor(u.committed.length, 0)?.toString() == u.committed) {
+                    // FR-31: Backspace straight after an autocorrection puts back what was typed
+                    // (for phonetic typing, the exact conversion instead of the suggested word).
+                    ic.deleteSurroundingText(u.committed.length, 0)
+                    ic.commitText(u.original, 1)
+                    val original = u.original.trimEnd()
+                    if (mayLearn) keptAsTyped += original.lowercase()
+                    learn(original, now = true)
+                    predictions = emptyList()
+                    updateStrip()
+                } else if (c != null && c.backspace()) {
+                    // Composing an empty string removes the word from the field.
+                    ic.setComposingText(c.text, 1)
+                    if (!c.isComposing) ic.finishComposingText()
+                    updateStrip()
+                    requestSuggestions()
+                } else {
+                    // Key events let each app delete selections, emoji and clusters its own way.
+                    sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+                    if (predictions.isNotEmpty()) {
+                        predictions = emptyList()
+                        updateStrip()
+                    }
+                }
+            }
+            // sendKeyChar('\n') runs the field's editor action (send, search, next...) when it
+            // has one, and otherwise sends Enter, which inserts a newline (FR-01).
+            KeyType.ENTER -> {
+                finishComposing()
+                undo = null
+                predictions = emptyList()
+                sendKeyChar('\n')
+                updateStrip()
+            }
+            KeyType.SHIFT -> {
+                shift.onShiftTap(SystemClock.uptimeMillis())
+                render()
+            }
+            KeyType.SHEET -> showSheet(requireNotNull(key.target))
+            KeyType.LANGUAGE -> if (languages.enabled.size > 1) switchLanguage(1) else switchKeyboard()
+            KeyType.EMOJI -> openEmoji()
+            KeyType.CHAR, KeyType.SPACER -> Unit // Characters arrive through onText.
+        }
+    }
+
+    override fun onKeyboardPickerRequested() {
+        getSystemService(InputMethodManager::class.java).showInputMethodPicker()
+    }
+
+    override fun onSpaceSwipe(direction: Int) {
+        if (languages.enabled.size > 1) switchLanguage(direction)
+    }
+
+    /** FR-21, FR-23: a tap commits that candidate, or the Roman letters as typed. */
+    // --- Emoji (FR-04) ---
+
+    /** Ends the word being typed and opens the emoji panel; the list loads off the main thread the first time. */
+    private fun openEmoji() {
+        finishComposing()
+        undo = null
+        val catalog = Emojis.loaded()
+        if (catalog != null) {
+            showEmojiPanel(catalog)
+            return
+        }
+        suggestionThread.execute {
+            val loaded = try {
+                Emojis.catalog(this)
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not load emoji", e)
+                return@execute
+            }
+            mainHandler.post { showEmojiPanel(loaded) }
+        }
+    }
+
+    private fun showEmojiPanel(catalog: EmojiCatalog) {
+        val view = keyboardView ?: return
+        view.showEmoji(catalog, emojiRecents.emoji, getString(R.string.emoji_recent))
+        predictions = emptyList()
+        updateStrip()
+    }
+
+    private fun closeEmojiPanel() {
+        if (keyboardView?.isEmojiOpen != true) return
+        keyboardView?.showEmoji(null)
+        requestPredictions()
+        updateStrip()
+    }
+
+    override fun onEmoji(text: String) {
+        val ic = currentInputConnection ?: return
+        ic.commitText(text, 1)
+        // NFR-11: no history in password or incognito fields.
+        if (mayLearnHistory) {
+            emojiRecents.used(text)
+            val snapshot = EmojiRecents(emojiRecents.emoji)
+            suggestionThread.execute { runCatching { Emojis.saveRecents(this, snapshot) } }
+        }
+    }
+
+    override fun onEmojiPanelClosed() = closeEmojiPanel()
+
+    /** Recently used emoji are history: never in password or incognito fields (NFR-11). */
+    private val mayLearnHistory: Boolean get() = !fieldInfo.noPersonalizedLearning && fieldInfo.type != FieldType.PASSWORD
+
+    override fun onSuggestionPicked(index: Int) {
+        if (wordLanguage != null) {
+            val text = stripItems.getOrNull(index) ?: return
+            val ic = currentInputConnection ?: return
+            // Tapping the word as typed, over a correction, means it is a real word.
+            if (words.isComposing && text == words.text && words.suggestions?.autocorrected == true) learn(text, now = true)
+            // Replaces the composing word, or follows the last one for a prediction.
+            ic.commitText("$text ", 1)
+            words.clear()
+            latestTyped = ""
+            undo = null
+            autoSpace = true
+            requestPredictions()
+            updateStrip()
+            return
+        }
+        val c = composer ?: return
+        val text = stripItems.getOrNull(index) ?: return
+        undo = null
+        if (!c.isComposing) {
+            // A predicted next word (FR-32).
+            currentInputConnection?.commitText("$text ", 1)
+            requestPredictions()
+            updateStrip()
+            return
+        }
+        // Picking the classic conversion over the suggested word teaches it (FR-33).
+        if (text == c.converted && text != c.text) learn(text, now = true)
+        c.clear()
+        currentInputConnection?.let { ic ->
+            ic.commitText(text, 1)
+            ic.commitText(" ", 1)
+        }
+        updateStrip()
+    }
+
+    // --- Languages (FR-10 to FR-13) ---
+
+    private val english: Language get() = requireNotNull(LanguagePacks.find(this, BundledLanguages.ENGLISH))
+
+    /** Email, web address and password fields always type English, whatever the language. */
+    private val fieldLanguage: Language
+        get() = if (fieldInfo.type == FieldType.TEXT) LanguagePacks.find(this, languages.active) ?: english else english
+
+    private fun selectMode() {
+        val language = fieldLanguage
+        val pack = language.pack
+        mode = KeyboardModeSelector.select(fieldInfo, pack.layout, settings?.appearance?.numberRow ?: false)
+        composer = if (pack.input == InputMethod.PHONETIC && mode.layoutId == pack.layout) {
+            PhoneticComposer(
+                LanguagePacks.converter(language, requireNotNull(pack.phoneticRules)),
+                pack.alternativeRules.map { LanguagePacks.converter(language, it) },
+            )
+        } else {
+            null
+        }
+        val newSuggestionLanguage = language.takeIf { pack.suggestions != null && composer != null && languages.phoneticSuggestions }
+        if (newSuggestionLanguage?.id != suggestionLanguage?.id) predictions = emptyList()
+        suggestionLanguage = newSuggestionLanguage
+        val s = settings?.suggestions
+        val wantsWords = s == null || s.show || s.autocorrect || s.nextWord
+        val newWordLanguage = language.takeIf {
+            wantsWords && pack.suggestions != null && composer == null && fieldInfo.type == FieldType.TEXT && mode.layoutId == pack.layout
+        }
+        if (newWordLanguage?.id != wordLanguage?.id) resetWords()
+        wordLanguage = newWordLanguage
+        if (newWordLanguage != null || newSuggestionLanguage != null) {
+            proximity = KeyProximity.fromLayout(layouts.get(mode.layoutId, language))
+            applyLearnedWords()
+        }
+    }
+
+    /** Looks up candidates for the phonetic word being typed and shows them when ready (FR-23). */
+    private fun requestSuggestions() {
+        val c = composer ?: return
+        val language = suggestionLanguage ?: return
+        val roman = c.romanText
+        val classic = c.converted
+        val context = phoneticContext
+        val proximity = proximity
+        latestRoman = roman
+        if (roman.isEmpty()) return
+        val typedAt = SystemClock.uptimeMillis()
+        suggestionThread.execute {
+            if (roman != latestRoman) return@execute // The word has changed again; skip to the newest.
+            val words = try {
+                Dictionaries.phonetic(language, proximity).suggest(roman, classic, context)
+            } catch (e: Exception) {
+                // Bad data must not take typing down; the classic conversion still works.
+                Log.w(TAG, "Suggestions failed for ${language.id}", e)
+                return@execute
+            }
+            mainHandler.post {
+                showCandidates(c, roman, words)
+                PerfLog.log("keyToSuggestions", typedAt)
+            }
+        }
+    }
+
+    private fun showCandidates(c: PhoneticComposer, roman: String, words: List<String>) {
+        if (c !== composer) return
+        val shown = c.text
+        // A conversion the user went back to earlier in this session (Backspace after Space) wins.
+        val exact = c.converted
+        val ordered = if (exact in keptAsTyped && words.firstOrNull() != exact) listOf(exact) + (words - exact) else words
+        if (!c.offerCandidates(roman, ordered)) return
+        if (c.text != shown) currentInputConnection?.setComposingText(c.text, 1)
+        updateStrip()
+    }
+
+    private fun switchLanguage(steps: Int) {
+        finishComposing()
+        keyboardView?.showEmoji(null)
+        languages = languages.switched(steps)
+        val active = languages.active
+        scope.launch {
+            SettingsStore.get(this@KeyboardImeService).updateData {
+                it.copy(languages = it.languages.copy(active = active))
+            }
+        }
+        selectMode()
+        sheetId = mode.sheetId
+        shift.reset()
+        updateAutoCaps()
+        render()
+        // The strip is never empty when the keyboard opens: it offers words for where the cursor is.
+        requestPredictions()
+    }
+
+    // --- Helpers ---
+
+    /**
+     * Commits the word being composed: for phonetic input the best candidate or the classic
+     * conversion; for direct input the word as typed.
+     */
+    private fun finishComposing() {
+        if (words.isComposing) {
+            currentInputConnection?.finishComposingText()
+            words.clear()
+            latestTyped = ""
+            updateStrip()
+        }
+        val c = composer ?: return
+        if (!c.isComposing) return
+        currentInputConnection?.commitText(c.text, 1)
+        // A word the dictionary doesn't have, committed as converted, counts towards learning it.
+        if (suggestionLanguage != null && c.text == c.converted) learn(c.text, now = false)
+        c.clear()
+        updateStrip()
+    }
+
+    private fun updateStrip() {
+        var primary = 0
+        stripItems = when {
+            keyboardView?.isEmojiOpen == true -> emptyList()
+            composer?.isComposing == true -> composer?.stripChoices().orEmpty()
+            composer != null -> predictions.also { primary = -1 }
+            wordLanguage != null && words.isComposing -> {
+                val result = words.suggestions
+                if (result == null || settings?.suggestions?.show == false) {
+                    emptyList()
+                } else {
+                    val commit = if (result.autocorrected && autocorrects && words.text.lowercase() !in keptAsTyped) result.commit else words.text
+                    primary = result.words.indexOf(commit)
+                    result.words
+                }
+            }
+            wordLanguage != null -> predictions.also { primary = -1 }
+            else -> emptyList()
+        }
+        val view = keyboardView ?: return
+        // The strip shows in ordinary text fields only, never for passwords or numbers.
+        val visible = fieldInfo.type == FieldType.TEXT && layout.kind == LayoutKind.TEXT
+        view.setSuggestions(visible, stripItems, primary = if (stripItems.isEmpty()) -1 else primary)
+    }
+
+    private fun showSheet(id: String) {
+        sheetId = id
+        if (id == KeyboardLayout.SHEET_LETTERS) updateAutoCaps()
+        render()
+    }
+
+    /** With a single language, the globe key moves to the next keyboard app. */
+    private fun switchKeyboard() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && shouldOfferSwitchingToNextInputMethod()) {
+            switchToNextInputMethod(false)
+        } else {
+            onKeyboardPickerRequested()
+        }
+    }
+
+    /**
+     * Capitalise at the start of a sentence when the field asks for it. Never for phonetic
+     * input, where a capital letter is a different sound (`t` ত, `T` ট).
+     */
+    private fun updateAutoCaps() {
+        val info = currentInputEditorInfo ?: return
+        if (sheetId != KeyboardLayout.SHEET_LETTERS || info.inputType == InputType.TYPE_NULL) return
+        if (composer != null && !fieldLanguage.pack.capitalizes) {
+            shift.setAutoCaps(false)
+            return
+        }
+        val ic = currentInputConnection ?: return
+        shift.setAutoCaps(ic.getCursorCapsMode(info.inputType) != 0)
+    }
+
+    private fun render() {
+        val view = keyboardView ?: return
+        val layout = layout
+        val sheet = layout.sheet(sheetId)
+        val numberRow = shouldShowNumberRow(mode, layout)
+        val rows = buildList {
+            if (numberRow) add(NumberRow.withOtherDigits(layout.numberRow, otherNumberRows()))
+            sheet.rows.forEach { row ->
+                val keys = row.map { it.forVariant(mode.variant) }
+                // The number row types digits, so the letters don't offer them on a long press.
+                add(if (numberRow) NumberRow.withoutDigitPopups(keys) else keys)
+            }
+        }
+        view.setKeyboard(
+            rows = rows,
+            // Shift only applies to letters; symbol sheets are never upper-cased.
+            shiftState = if (sheetId == KeyboardLayout.SHEET_LETTERS) shift.state else ShiftState.OFF,
+            enterAction = fieldInfo.enterAction,
+            locale = Locale.forLanguageTag(layout.locale),
+            spaceLabel = fieldLanguage.pack.nativeName,
+            spaceSwitchesLanguage = languages.enabled.size > 1 && fieldInfo.type == FieldType.TEXT,
+        )
+        updateStrip()
+    }
+
+    /** The number rows of the other enabled languages, for the long press on each digit. */
+    private fun otherNumberRows(): List<List<KeyDef>> = languages.enabled
+        .filter { it != fieldLanguage.id }
+        .mapNotNull { id -> LanguagePacks.find(this, id) }
+        .mapNotNull { language -> runCatching { layouts.get(language.pack.layout, language).numberRow }.getOrNull() }
+
+    private fun shouldShowNumberRow(mode: KeyboardMode, layout: KeyboardLayout) =
+        mode.showNumberRow && sheetId == KeyboardLayout.SHEET_LETTERS && layout.numberRow.isNotEmpty()
+
+    private companion object {
+        const val TAG = "KeyboardIme"
+
+        const val CHANDRABINDU = "\u0981"
+        const val AVRO_CHANDRABINDU = "^"
+        const val AVRO_BACKTICK = "`"
+
+        /** Learning is saved at most this often while typing (and when the keyboard closes). */
+        const val LEARNING_SAVE_DELAY_MS = 5_000L
+        const val SAVE_ON_STOP_TIMEOUT_MS = 1_000L
+
+        /** Characters read before the cursor to find the previous word. */
+        const val CONTEXT_LENGTH = 64
+    }
+}

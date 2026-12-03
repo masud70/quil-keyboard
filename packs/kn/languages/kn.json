@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "kn",
+  "name": "Kannada",
+  "nativeName": "ಕನ್ನಡ",
+  "locale": "kn",
+  "layout": "kn_phonetic",
+  "input": "phonetic",
+  "phoneticRules": "kn_phonetic"
+}

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "pa",
+  "name": "Punjabi",
+  "nativeName": "ਪੰਜਾਬੀ",
+  "locale": "pa",
+  "layout": "pa_phonetic",
+  "input": "phonetic",
+  "phoneticRules": "pa_phonetic"
+}

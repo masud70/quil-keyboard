@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "en",
+  "name": "English",
+  "nativeName": "English",
+  "locale": "en",
+  "layout": "en_qwerty",
+  "input": "direct",
+  "suggestions": "en"
+}

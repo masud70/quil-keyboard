@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "sand",
+  "name": "Sand",
+  "colors": {
+    "background": "#EFE6D6",
+    "key": "#FBF6EC",
+    "functionKey": "#E2D6C0",
+    "keyPressed": "#D4C5A9",
+    "label": "#3B3226",
+    "hint": "#7A6C57",
+    "accent": "#8A5A2B",
+    "accentLabel": "#FFFFFF",
+    "popupBackground": "#FBF6EC",
+    "keyBorder": "#B9A888"
+  },
+  "keyBorderWidthDp": 1.0,
+  "cornerRadiusDp": 4.0,
+  "font": "serif",
+  "backgroundImage": null
+}

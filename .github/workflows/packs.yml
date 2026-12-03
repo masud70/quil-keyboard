@@ -1,0 +1,64 @@
+# Builds the downloadable language packs in packs/ and publishes them to the GitHub release
+# tagged "language-packs", where the app looks for them (packIndexUrl in gradle.properties).
+# The release keeps the same tag forever and is never marked "latest", so app releases
+# (the APK) stay the latest release. See docs/language-packs.md.
+name: Language packs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packs/**"
+      - "build.gradle.kts"
+      - ".github/workflows/packs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: language-packs
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      TAG: language-packs
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android platform 37.2
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2"
+
+      # Runs the core tests first, which install every pack with the real installer.
+      - name: Build the packs
+        run: ./gradlew buildLanguagePacks
+
+      - name: Publish to the release
+        run: |
+          cd build/packs
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --latest=false \
+              --title "Language packs" \
+              --notes "Downloadable languages for Quil Keyboard. The app downloads these itself from **Languages → More languages**; there's no need to download them by hand." \
+              *.zip index.json
+          else
+            # Packs first, then the index that points at them.
+            gh release upload "$TAG" *.zip --clobber
+            gh release upload "$TAG" index.json --clobber
+            # Remove packs the index no longer lists (older versions).
+            gh release view "$TAG" --json assets --jq '.assets[].name' | while read -r name; do
+              [ -e "$name" ] || gh release delete-asset "$TAG" "$name" --yes
+            done
+          fi
+          echo "Published: $(ls *.zip | wc -l) packs"

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "te",
+  "name": "Telugu",
+  "nativeName": "తెలుగు",
+  "locale": "te",
+  "layout": "te_phonetic",
+  "input": "phonetic",
+  "phoneticRules": "te_phonetic"
+}

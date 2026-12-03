@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "midnight",
+  "name": "Midnight",
+  "colors": {
+    "background": "#0D1B2A",
+    "key": "#1B2B40",
+    "functionKey": "#14233A",
+    "keyPressed": "#2C4466",
+    "label": "#E0E6F0",
+    "hint": "#8FA3BF",
+    "accent": "#4C8DFF",
+    "accentLabel": "#06142A",
+    "popupBackground": "#24395A",
+    "keyBorder": "#2C4466"
+  },
+  "keyBorderWidthDp": 0.0,
+  "cornerRadiusDp": 10.0,
+  "font": "system",
+  "backgroundImage": null
+}

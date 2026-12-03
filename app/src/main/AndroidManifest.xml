@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  INTERNET is used only by the settings app to download language packs the user picks (FR-12,
+  NFR-12; see data/PackDownloads.kt). The keyboard service has no network code, and nothing typed
+  is ever sent (NFR-10). Only https is allowed (network_security_config).
+  Backups are off so typing data never goes to cloud backup.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Language pack downloads (FR-12). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Keypress vibration (FR-54). A normal permission, granted at install. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Quil">
+
+        <!-- The settings app runs in its own process so Compose never loads into the
+             keyboard's process, keeping the keyboard's memory low (NFR-04). adjustResize: the
+             screens shrink above the keyboard (imePadding) instead of the window panning,
+             which on Android 8 hid the top bar. -->
+        <activity
+            android:name=".settings.MainActivity"
+            android:exported="true"
+            android:process=":settings"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".ime.KeyboardImeService"
+            android:exported="true"
+            android:label="@string/ime_name"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/method" />
+        </service>
+    </application>
+</manifest>

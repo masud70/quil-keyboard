@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "forest",
+  "name": "Forest",
+  "colors": {
+    "background": "#1F3A2E",
+    "key": "#2E5242",
+    "functionKey": "#27473A",
+    "keyPressed": "#3F6B57",
+    "label": "#F1F5EE",
+    "hint": "#A9C4B3",
+    "accent": "#E2B84B",
+    "accentLabel": "#1F2A12",
+    "popupBackground": "#35604D",
+    "keyBorder": "#3F6B57"
+  },
+  "keyBorderWidthDp": 0.0,
+  "cornerRadiusDp": 8.0,
+  "font": "system",
+  "backgroundImage": null
+}

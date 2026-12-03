@@ -1,0 +1,28 @@
+Bangla suggestion data
+
+words.txt
+  Bangla words and how often they are used, merged from three sources, each licensed under the
+  Creative Commons Attribution-ShareAlike 4.0 International licence
+  (https://creativecommons.org/licenses/by-sa/4.0/):
+  - wordfreq by Robyn Speer, https://github.com/rspeer/wordfreq (large_bn), which includes data
+    from Google Books Ngrams, Wikipedia, OpenSubtitles and other sources listed in its README;
+  - FrequencyWords by Hermit Dave, https://github.com/hermitdave/FrequencyWords (2018, bn),
+    counted from OpenSubtitles (http://www.opensubtitles.org/);
+  - Bangla Wikipedia (CirrusSearch dump of 29 November 2026), https://bn.wikipedia.org/, by
+    Wikipedia contributors.
+  Changed: merged, filtered, the 120,000 commonest kept, frequencies converted to costs, and
+  each word given a phonetic key. This file is shared under the same licence.
+
+next.txt
+  Word pairs counted in Bangla Wikipedia (as above), CC BY-SA 4.0. Changed: only counts of which
+  word follows which are kept, as costs. Shared under the same licence.
+
+autocorrect.txt
+  From Avro Phonetic's autocorrect.js (ibus-avro, https://github.com/sarim/ibus-avro,
+  (c) OmicronLab), MPL-2.0; see LICENSE-MPL-2.0.txt. Changed: only entries for English words
+  typed in English spelling are kept. The file stays MPL-2.0.
+
+keys.json
+  Written for Quil Keyboard, Apache-2.0.
+
+Built by tools/dictionary/wikitext.py and tools/dictionary/bangla.py in the Quil Keyboard source.

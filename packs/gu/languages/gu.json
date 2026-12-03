@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "gu",
+  "name": "Gujarati",
+  "nativeName": "ગુજરાતી",
+  "locale": "gu",
+  "layout": "gu_phonetic",
+  "input": "phonetic",
+  "phoneticRules": "gu_phonetic",
+  "alternativeRules": ["gu_phonetic_open"]
+}

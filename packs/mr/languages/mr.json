@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "mr",
+  "name": "Marathi",
+  "nativeName": "मराठी",
+  "locale": "mr",
+  "layout": "mr_phonetic",
+  "input": "phonetic",
+  "phoneticRules": "mr_phonetic",
+  "alternativeRules": ["mr_phonetic_open"]
+}

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "ta",
+  "name": "Tamil",
+  "nativeName": "தமிழ்",
+  "locale": "ta",
+  "layout": "ta_phonetic",
+  "input": "phonetic",
+  "phoneticRules": "ta_phonetic"
+}

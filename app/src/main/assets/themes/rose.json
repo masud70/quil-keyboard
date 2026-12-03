@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "rose",
+  "name": "Rose",
+  "colors": {
+    "background": "#F6E4EA",
+    "key": "#FFFFFF",
+    "functionKey": "#EBC9D4",
+    "keyPressed": "#DDAFBE",
+    "label": "#3A1F29",
+    "hint": "#7D5966",
+    "accent": "#B83A67",
+    "accentLabel": "#FFFFFF",
+    "popupBackground": "#FFFFFF",
+    "keyBorder": "#E3BFCB"
+  },
+  "keyBorderWidthDp": 0.0,
+  "cornerRadiusDp": 14.0,
+  "font": "system",
+  "backgroundImage": null
+}

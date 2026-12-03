@@ -1,0 +1,18 @@
+English suggestion data
+
+words.txt, corrections.txt
+  From the AOSP LatinIME word list, dictionaries/en_wordlist.combined.gz
+  https://android.googlesource.com/platform/packages/inputmethods/LatinIME/
+  Copyright (c) The Android Open Source Project. Licensed under the Apache License, Version 2.0
+  (https://www.apache.org/licenses/LICENSE-2.0).
+  Changed: frequencies converted to costs, entries marked not_a_word dropped, offensive words
+  marked hidden, misspelling shortcuts listed in corrections.txt.
+
+next.txt
+  Word pairs counted in Simple English Wikipedia (CirrusSearch dump of 29 November 2026),
+  https://simple.wikipedia.org/, by Wikipedia contributors. Licensed under the Creative Commons
+  Attribution-ShareAlike 4.0 International licence (https://creativecommons.org/licenses/by-sa/4.0/).
+  Changed: only counts of which word follows which are kept, as costs. This file is shared
+  under the same licence.
+
+Built by tools/dictionary/wikitext.py and tools/dictionary/english.py in the Quil Keyboard source.

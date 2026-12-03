@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "fr",
+  "name": "French",
+  "nativeName": "Français",
+  "locale": "fr",
+  "layout": "fr_azerty"
+}

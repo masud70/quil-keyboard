@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "ru",
+  "name": "Russian",
+  "nativeName": "Русский",
+  "locale": "ru",
+  "layout": "ru_translit",
+  "input": "phonetic",
+  "phoneticRules": "ru_translit",
+  "autoCapitalize": true
+}

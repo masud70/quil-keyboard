@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "high_contrast",
+  "name": "High contrast",
+  "colors": {
+    "background": "#000000",
+    "key": "#000000",
+    "functionKey": "#1A1A1A",
+    "keyPressed": "#4D4D4D",
+    "label": "#FFFFFF",
+    "hint": "#FFFF00",
+    "accent": "#FFFF00",
+    "accentLabel": "#000000",
+    "popupBackground": "#1A1A1A",
+    "keyBorder": "#FFFFFF"
+  },
+  "keyBorderWidthDp": 2.0,
+  "cornerRadiusDp": 4.0,
+  "font": "system",
+  "backgroundImage": null
+}

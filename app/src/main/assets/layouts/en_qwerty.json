@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "id": "en_qwerty",
+  "name": "English",
+  "locale": "en",
+  "kind": "text",
+  "numberRow": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+  "sheets": {
+    "letters": {
+      "rows": [
+        [
+          { "type": "char", "value": "q", "popup": ["1"] },
+          { "type": "char", "value": "w", "popup": ["2"] },
+          { "type": "char", "value": "e", "popup": ["3", "è", "é", "ê", "ë", "ē"] },
+          { "type": "char", "value": "r", "popup": ["4"] },
+          { "type": "char", "value": "t", "popup": ["5"] },
+          { "type": "char", "value": "y", "popup": ["6", "ý", "ÿ"] },
+          { "type": "char", "value": "u", "popup": ["7", "ù", "ú", "û", "ü", "ū"] },
+          { "type": "char", "value": "i", "popup": ["8", "ì", "í", "î", "ï", "ī"] },
+          { "type": "char", "value": "o", "popup": ["9", "ò", "ó", "ô", "ö", "õ", "ø", "œ"] },
+          { "type": "char", "value": "p", "popup": ["0"] }
+        ],
+        [
+          { "type": "spacer", "width": 0.5 },
+          { "type": "char", "value": "a", "popup": ["à", "á", "â", "ä", "æ", "ã", "å", "ā"] },
+          { "type": "char", "value": "s", "popup": ["ß", "ś", "š"] },
+          "d", "f", "g", "h", "j", "k", "l",
+          { "type": "spacer", "width": 0.5 }
+        ],
+        [
+          { "type": "shift", "width": 1.5 },
+          "z", "x",
+          { "type": "char", "value": "c", "popup": ["ç", "ć", "č"] },
+          "v", "b",
+          { "type": "char", "value": "n", "popup": ["ñ", "ń"] },
+          "m",
+          { "type": "backspace", "width": 1.5 }
+        ],
+        [
+          { "type": "sheet", "target": "symbols", "label": "?123", "width": 1.5 },
+          { "type": "emoji" },
+          {
+            "type": "char", "value": ",",
+            "variants": {
+              "email": "@",
+              "url": "/"
+            }
+          },
+          { "type": "space", "width": 4 },
+          {
+            "type": "char", "value": ".", "popup": ["?", "!", "'", "\"", "-", ":", ";"],
+            "variants": {
+              "url": { "type": "char", "value": ".", "popup": [".com", ".org", ".net", ".bd"] }
+            }
+          },
+          { "type": "enter", "width": 1.5 }
+        ]
+      ]
+    },
+    "symbols": {
+      "rows": [
+        ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+        [
+          "@", "#",
+          { "type": "char", "value": "$", "popup": ["৳", "€", "£", "¥", "₹", "¢"] },
+          "_", "&", "-", "+", "(", ")", "/"
+        ],
+        [
+          { "type": "sheet", "target": "symbols_more", "label": "=\\<", "width": 1.5 },
+          "*", "\"", "'", ":", ";", "!", "?",
+          { "type": "backspace", "width": 1.5 }
+        ],
+        [
+          { "type": "sheet", "target": "letters", "label": "ABC", "width": 1.5 },
+          ",",
+          { "type": "space", "width": 5 },
+          ".",
+          { "type": "enter", "width": 1.5 }
+        ]
+      ]
+    },
+    "symbols_more": {
+      "rows": [
+        ["~", "`", "|", "•", "√", "π", "÷", "×", "¶", "∆"],
+        ["£", "€", "¥", "৳", "^", "°", "=", "{", "}", "\\"],
+        [
+          { "type": "sheet", "target": "symbols", "label": "?123", "width": 1.5 },
+          "%", "©", "®", "™", "✓", "[", "]",
+          { "type": "backspace", "width": 1.5 }
+        ],
+        [
+          { "type": "sheet", "target": "letters", "label": "ABC", "width": 1.5 },
+          "<",
+          { "type": "space", "width": 5 },
+          ">",
+          { "type": "enter", "width": 1.5 }
+        ]
+      ]
+    }
+  }
+}
