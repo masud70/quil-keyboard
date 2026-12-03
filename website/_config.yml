@@ -1,11 +1,10 @@
 # Quil Keyboard website: built with Jekyll and published to GitHub Pages by
 # .github/workflows/pages.yml. Change these if the repository or account name changes.
 title: Quil Keyboard
-description: A private Android keyboard for English, Bangla and 12 more languages, with smart suggestions, emoji and themes.
+description: A private Android keyboard for English, Bangla and over 90 more languages, with smart suggestions, emoji and themes.
 url: "https://masud70.github.io"
 baseurl: "/quil-keyboard"
 repository: "masud70/quil-keyboard"
-language_count: 14
 
 markdown: kramdown
 exclude:

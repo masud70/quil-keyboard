@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "mg",
+  "name": "Malagasy",
+  "nativeName": "Malagasy",
+  "locale": "mg",
+  "layout": "mg_qwerty"
+}

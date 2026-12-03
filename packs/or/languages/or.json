@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "or",
+  "name": "Odia",
+  "nativeName": "ଓଡ଼ିଆ",
+  "locale": "or",
+  "layout": "or_phonetic",
+  "input": "phonetic",
+  "phoneticRules": "or_phonetic",
+  "alternativeRules": ["or_phonetic_open"]
+}

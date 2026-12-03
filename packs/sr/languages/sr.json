@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "sr",
+  "name": "Serbian",
+  "nativeName": "Српски",
+  "locale": "sr",
+  "layout": "sr_standard"
+}

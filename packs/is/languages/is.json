@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "is",
+  "name": "Icelandic",
+  "nativeName": "Íslenska",
+  "locale": "is",
+  "layout": "is_qwerty"
+}

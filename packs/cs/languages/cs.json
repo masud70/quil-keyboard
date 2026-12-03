@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "cs",
+  "name": "Czech",
+  "nativeName": "Čeština",
+  "locale": "cs",
+  "layout": "cs_qwertz"
+}

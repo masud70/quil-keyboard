@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "mi",
+  "name": "Māori",
+  "nativeName": "Te Reo Māori",
+  "locale": "mi",
+  "layout": "mi_qwerty"
+}

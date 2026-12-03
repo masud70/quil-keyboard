@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "eu",
+  "name": "Basque",
+  "nativeName": "Euskara",
+  "locale": "eu",
+  "layout": "eu_qwerty"
+}

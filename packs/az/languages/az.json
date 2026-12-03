@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "az",
+  "name": "Azerbaijani",
+  "nativeName": "Azərbaycanca",
+  "locale": "az",
+  "layout": "az_standard"
+}

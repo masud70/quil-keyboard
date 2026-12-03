@@ -12,7 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Every bundled language pack is valid and everything it points to exists (FR-11, FR-14). */
+/** The bundled language pack (English) is valid and everything it points to exists (FR-11, FR-14). */
 class BundledLanguagesTest {
     private val assets = File(requireNotNull(System.getProperty("bundledAssetsDir")))
     private val suggestSources = File(requireNotNull(System.getProperty("suggestSourcesDir")))
@@ -43,12 +43,19 @@ class BundledLanguagesTest {
     }
 
     @Test
+    fun `only English is built in, Bangla is a pack`() {
+        assertEquals(listOf(BundledLanguages.ENGLISH), BundledLanguages.all)
+        assertTrue(!File(assets, "languages/bn.json").exists() && !File(assets, "phonetic").exists())
+    }
+
+    @Test
     fun `Bangla types phonetically and shows its own name on the space bar`() {
-        val bn = LanguagePackLoader.load(File(assets, "languages/bn.json").readText())
+        val bangla = File(requireNotNull(System.getProperty("banglaPackDir")))
+        val bn = LanguagePackLoader.load(File(bangla, "languages/bn.json").readText())
         assertEquals(InputMethod.PHONETIC, bn.input)
         assertEquals("বাংলা", bn.nativeName)
         assertEquals("bn", bn.suggestions)
-        val layout = LayoutLoader.load(File(assets, "layouts/${bn.layout}.json").readText())
+        val layout = LayoutLoader.load(File(bangla, "layouts/${bn.layout}.json").readText())
         // FR-24: Bangla digits, taka and dari are on the symbols sheet.
         val symbols = layout.sheet("symbols").rows.flatten().mapNotNull { it.value }
         assertTrue(symbols.containsAll("০১২৩৪৫৬৭৮৯".map(Char::toString) + "৳" + "।"), "missing Bangla symbols: $symbols")

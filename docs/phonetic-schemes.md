@@ -1,6 +1,6 @@
 # Phonetic typing schemes
 
-Phonetic languages are typed with English letters and converted as you type. Bangla uses Avro Phonetic (bundled). These come as downloadable packs (FR-12), with rules written for this project (Apache-2.0):
+Phonetic languages are typed with English letters and converted as you type. Bangla uses Avro Phonetic. These all come as downloadable packs (FR-12), with rules written for this project (Apache-2.0):
 
 - Hindi, Marathi and Gujarati, which keep a second reading in the strip
 - Punjabi (Gurmukhi)

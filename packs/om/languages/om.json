@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "om",
+  "name": "Oromo",
+  "nativeName": "Afaan Oromoo",
+  "locale": "om",
+  "layout": "om_qwerty"
+}

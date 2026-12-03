@@ -45,7 +45,8 @@ object LayoutValidator {
                 add(KeyType.BACKSPACE)
                 add(KeyType.ENTER)
                 if (layout.kind == LayoutKind.TEXT) add(KeyType.SPACE)
-                if (sheetId == KeyboardLayout.SHEET_LETTERS) add(KeyType.SHIFT)
+                // Scripts without capitals (Arabic, Hebrew, Georgian) leave shift out.
+                if (sheetId == KeyboardLayout.SHEET_LETTERS && sheet.rows.flatten().any { it.hasCase() }) add(KeyType.SHIFT)
             }
             for (type in required) {
                 if (type !in types) problems += "sheet '$sheetId' has no ${type.name.lowercase()} key"
@@ -60,6 +61,11 @@ object LayoutValidator {
         }
 
         return problems
+    }
+
+    private fun KeyDef.hasCase(): Boolean {
+        val text = value ?: return false
+        return type == KeyType.CHAR && text.uppercase() != text.lowercase()
     }
 
     private fun validateKey(

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "ga",
+  "name": "Irish",
+  "nativeName": "Gaeilge",
+  "locale": "ga",
+  "layout": "ga_qwerty"
+}

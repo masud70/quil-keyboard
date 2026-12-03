@@ -107,7 +107,12 @@ fun SettingsApp(status: SetupStatus, onEnable: () -> Unit, onChooseDefault: () -
     when (route) {
         Route.Home -> HomeScreen(status, settings, navigate)
         Route.Setup -> SettingsScaffold(R.string.home_setup, back, scroll = false) {
-            OnboardingScreen(status = status, onEnable = onEnable, onChooseDefault = onChooseDefault)
+            OnboardingScreen(
+                status = status,
+                onEnable = onEnable,
+                onChooseDefault = onChooseDefault,
+                onAddLanguages = { navigate(Route.Languages) },
+            )
         }
         Route.Themes -> settings?.let { ThemesScreen(it, navigate, back) }
         is Route.Editor -> settings?.let { ThemeEditorScreen(it, route, back) }

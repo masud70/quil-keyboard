@@ -16,8 +16,8 @@ import kotlin.test.fail
  */
 class AvroReferenceTest {
 
-    private val assetsDir = File(requireNotNull(System.getProperty("bundledAssetsDir")))
-    private val converter = PhoneticConverter(PhoneticRulesLoader.load(File(assetsDir, "phonetic/avro.json").readText()))
+    private val bangla = File(requireNotNull(System.getProperty("banglaPackDir")))
+    private val converter = PhoneticConverter(PhoneticRulesLoader.load(File(bangla, "phonetic/avro.json").readText()))
 
     @Test
     fun `bundled Avro rules match the reference test suite`() {

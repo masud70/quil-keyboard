@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "nb",
+  "name": "Norwegian",
+  "nativeName": "Norsk",
+  "locale": "nb",
+  "layout": "nb_qwerty"
+}

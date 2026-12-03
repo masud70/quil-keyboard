@@ -2,7 +2,7 @@
 
 This page is for developers: what is built, how to build it, and how the code is organised. For using the keyboard, see the [README](../README.md).
 
-An Android keyboard (IME) for English and Bangla. Suggestions run on the phone, typed text never leaves the device, and themes are fully customisable. Licensed under Apache-2.0.
+An Android keyboard (IME) for English, Bangla and over 90 more languages. Suggestions run on the phone, typed text never leaves the device, and themes are fully customisable. Licensed under Apache-2.0.
 
 The full requirements are in [Android Custom Keyboard — Requirements.pdf](../Android%20Custom%20Keyboard%20—%20Requirements.pdf). Requirement IDs such as FR-01 and NFR-60 are cited in code comments and tests.
 
@@ -13,7 +13,7 @@ Phases 1 (Foundation) and 2 (Themes and appearance) are built and tested on a Re
 | Requirement | State |
 |---|---|
 | FR-01 QWERTY, shift and caps lock, space, repeating backspace, Enter that matches the field's action | Done; tested on the phone |
-| FR-02 Number and symbol sheets, long-press alternates | Done; tested on the phone |
+| FR-02 Number and symbol sheets, long-press alternates | Done; tested on the phone. Every key on the letters sheet does something when held: letters offer a symbol by position (`LongPressSymbols`), the comma punctuation, shift caps lock, Enter a new line, ?123 the second symbols page, and the emoji key the settings. Text shortcuts (tnku → Thank you) expand on Space and undo with Backspace (`TextShortcuts`); selecting text offers **+ Save as shortcut** in the strip, and holding a shortcut's text in the strip offers Edit, Delete (with Undo) and Cancel; both open `ShortcutActivity` over the app |
 | FR-03 Email, URL, number, phone and password layouts | Done; tested on the phone |
 | FR-60 Onboarding: enable, set as default, try in test fields | Done; tested on the phone |
 | FR-04 Emoji panel with recently used emoji | Done: the emoji key opens a full-height panel with all Unicode 16.0 emoji the phone can draw: category tabs along the top, recently used first, ABC, space and backspace along the bottom. Hold an emoji for its skin tones, then tap one or slide to it. Tested on the phone and on Android 8 |
@@ -27,8 +27,8 @@ Phases 1 (Foundation) and 2 (Themes and appearance) are built and tested on a Re
 | FR-45 Import and export of theme files | Not started (a Could). Themes are already plain JSON ([docs/theme-format.md](theme-format.md)) |
 | FR-50 to FR-53 Height, number row, key spacing, label size, key preview, one-handed mode | Done; tested on the phone. With the number row on, a digit's long press offers the same digit in the other enabled languages (১ for 1), and the letters no longer offer digits. Key corners are adjustable too |
 | FR-54 Keypress sound and vibration, each with a strength setting | Done; vibration tested on the phone |
-| FR-10, FR-11 English and Bangla on by default; languages turned on and off in settings | Done; tested on the phone |
-| FR-12 Bundled English and Bangla packs; other packs download on demand | Done. French, German, Spanish, and phonetic packs for Hindi, Marathi, Gujarati, Punjabi, Telugu, Kannada, Malayalam, Tamil and Russian ([docs/phonetic-schemes.md](phonetic-schemes.md)); published to the `language-packs` GitHub release by a workflow; download and install tested on a release build ([docs/language-packs.md](language-packs.md)) |
+| FR-10, FR-11 English on by default (Bangla and the rest are offered at setup); languages turned on and off in settings | Done; tested on the phone |
+| FR-12 Bundled English pack; other packs, Bangla included, download on demand and can be removed | Done. 95 downloadable packs: Bangla (Avro rules and word data), keyboard layouts for 79 languages (`tools/languages/keyboards.py`), French, German and Spanish, and phonetic packs for 11 Indian languages and Russian ([docs/language-packs.md](language-packs.md)). Published to the `language-packs` GitHub release by a workflow |
 | FR-13 Switch language with the globe key or a slide on the space bar; space bar shows the language | Done with the slide: the space bar shows the language between ‹ › marks. There is no globe key (dropped as unnecessary); holding the space bar opens the keyboard picker. Tested on the phone |
 | FR-20 Avro phonetic input | Done; all 414 cases of the reference Avro test suite match. Tested on the phone |
 | FR-21 Converted word previews in the strip, with the Roman text as an option | Done; tested on the phone |
@@ -85,7 +85,7 @@ app/    Android app: keyboard service and settings in one APK.
   assets/layouts/  Bundled layout files (en_qwerty, numpad, phone)
   assets/themes/   Built-in theme files
   assets/languages/, assets/phonetic/  Language packs and Avro phonetic rules (MPL-2.0)
-  assets/fonts/    Bundled Bangla fonts (OFL-1.1)
+  assets/fonts/    Bundled Bangla fonts, a theme font choice (OFL-1.1)
   suggest/         Suggestion data as text: English (AOSP, Simple English Wikipedia), Bangla
                    (wordfreq, OpenSubtitles, Bangla Wikipedia). The build compiles it into assets/suggest/
 packs/  Sources of the downloadable language packs (FR-12)

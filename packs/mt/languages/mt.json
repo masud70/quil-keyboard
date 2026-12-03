@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "mt",
+  "name": "Maltese",
+  "nativeName": "Malti",
+  "locale": "mt",
+  "layout": "mt_qwerty"
+}

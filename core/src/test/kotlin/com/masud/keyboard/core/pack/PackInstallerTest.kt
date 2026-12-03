@@ -98,8 +98,8 @@ class PackInstallerTest {
     fun `a pack may not replace bundled files`() {
         val e = assertFailsWith<PackException> { install(source("fr") + ("layouts/en_qwerty.json" to "{}"), "fr") }
         assertTrue("bundled" in e.message!!, e.message)
-        val bn = File(assetsDir, "languages/bn.json").readText()
-        assertFailsWith<PackException> { install(mapOf("languages/bn.json" to bn), "bn") }
+        val en = File(assetsDir, "languages/en.json").readText()
+        assertFailsWith<PackException> { install(mapOf("languages/en.json" to en), "en") }
     }
 
     @Test

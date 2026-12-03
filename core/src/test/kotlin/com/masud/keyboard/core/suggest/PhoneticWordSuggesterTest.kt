@@ -13,8 +13,9 @@ import kotlin.test.fail
 class PhoneticWordSuggesterTest {
     private val assets = File(requireNotNull(System.getProperty("bundledAssetsDir")))
     private val suggestSources = File(requireNotNull(System.getProperty("suggestSourcesDir")))
-    private val avro = PhoneticConverter(PhoneticRulesLoader.load(File(assets, "phonetic/avro.json").readText()))
-    private val dir = File(suggestSources, "bn")
+    private val bangla = File(requireNotNull(System.getProperty("banglaPackDir")))
+    private val avro = PhoneticConverter(PhoneticRulesLoader.load(File(bangla, "phonetic/avro.json").readText()))
+    private val dir = File(bangla, "suggest/bn")
     private val keys = PhoneticKeys.load(File(dir, "keys.json").readText())
     private val bn by lazy { PhoneticWordSuggesterLoader.load({ File(dir, it).takeIf(File::exists)?.readText() }, KeyProximity.QWERTY, avro::convert) }
 

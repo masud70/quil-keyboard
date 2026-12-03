@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "sv",
+  "name": "Swedish",
+  "nativeName": "Svenska",
+  "locale": "sv",
+  "layout": "sv_qwerty"
+}

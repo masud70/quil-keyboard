@@ -160,7 +160,7 @@ data class Feedback(
 /** Enabled languages, in switching order, and the one in use (FR-10, FR-11, FR-13). */
 @Serializable
 data class Languages(
-    val enabled: List<String> = listOf(BundledLanguages.ENGLISH, BundledLanguages.BANGLA),
+    val enabled: List<String> = listOf(BundledLanguages.ENGLISH),
     val active: String = BundledLanguages.ENGLISH,
     /** Dictionary word suggestions while typing phonetically (FR-23). */
     val phoneticSuggestions: Boolean = true,

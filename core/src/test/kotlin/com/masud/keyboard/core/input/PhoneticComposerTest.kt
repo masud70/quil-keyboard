@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 
 class PhoneticComposerTest {
     private val rules = PhoneticRulesLoader.load(
-        File(System.getProperty("bundledAssetsDir"), "phonetic/avro.json").readText(),
+        File(System.getProperty("banglaPackDir"), "phonetic/avro.json").readText(),
     )
     private val composer = PhoneticComposer(PhoneticConverter(rules))
 

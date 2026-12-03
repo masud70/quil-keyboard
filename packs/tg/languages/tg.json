@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "tg",
+  "name": "Tajik",
+  "nativeName": "Тоҷикӣ",
+  "locale": "tg",
+  "layout": "tg_jcuken"
+}

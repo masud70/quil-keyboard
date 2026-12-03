@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "it",
+  "name": "Italian",
+  "nativeName": "Italiano",
+  "locale": "it",
+  "layout": "it_qwerty"
+}

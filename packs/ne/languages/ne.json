@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "ne",
+  "name": "Nepali",
+  "nativeName": "नेपाली",
+  "locale": "ne",
+  "layout": "ne_phonetic",
+  "input": "phonetic",
+  "phoneticRules": "ne_phonetic",
+  "alternativeRules": ["ne_phonetic_open"]
+}

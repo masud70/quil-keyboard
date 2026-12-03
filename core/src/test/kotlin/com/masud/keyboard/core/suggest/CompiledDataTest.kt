@@ -15,9 +15,16 @@ import kotlin.test.assertTrue
 class CompiledDataTest {
     private val assets = File(requireNotNull(System.getProperty("bundledAssetsDir")))
     private val suggestSources = File(requireNotNull(System.getProperty("suggestSourcesDir")))
-    private val out = createTempDirectory("suggest").toFile().also { SuggestionCompiler.compile(suggestSources, it) }
+    private val bangla = File(requireNotNull(System.getProperty("banglaPackDir")))
 
-    private fun text(id: String) = { f: String -> File(suggestSources, "$id/$f").takeIf(File::exists)?.readText() }
+    /** English is the app's own data; Bangla's is in its pack, compiled the same way. */
+    private fun sources(id: String) = if (id == "bn") File(bangla, "suggest") else suggestSources
+    private val out = createTempDirectory("suggest").toFile().also {
+        SuggestionCompiler.compile(suggestSources, it)
+        SuggestionCompiler.compile(File(bangla, "suggest"), it)
+    }
+
+    private fun text(id: String) = { f: String -> File(sources(id), "$id/$f").takeIf(File::exists)?.readText() }
     private fun compiledText(id: String) = { f: String -> File(out, "$id/$f").takeIf(File::exists)?.readText() }
     private fun mapped(id: String) = { f: String -> File(out, "$id/$f").takeIf(File::exists)?.let(::mapFile) }
 
@@ -44,7 +51,7 @@ class CompiledDataTest {
 
     @Test
     fun `Bangla suggestions are identical`() {
-        val avro = PhoneticConverter(PhoneticRulesLoader.load(File(assets, "phonetic/avro.json").readText()))
+        val avro = PhoneticConverter(PhoneticRulesLoader.load(File(bangla, "phonetic/avro.json").readText()))
         val fromText = PhoneticWordSuggesterLoader.load(text("bn"), KeyProximity.QWERTY, avro::convert)
         val fromBin = PhoneticWordSuggesterLoader.load(compiledText("bn"), KeyProximity.QWERTY, avro::convert, map = mapped("bn"))
         val inputs = listOf("ami", "tumi", "bhalobashi", "bhalob", "kotha", "cholochchitro", "account", "bush", "ami.", "kemon")

@@ -5,7 +5,7 @@
 <h1 align="center">Quil Keyboard</h1>
 
 <p align="center">
-  A private keyboard for Android that types English, Bangla and 12 more languages, with smart suggestions, emoji and themes.<br>
+  A private keyboard for Android that types English, Bangla and 94 more languages, with smart suggestions, emoji and themes.<br>
   Everything you type stays on your phone.
 </p>
 
@@ -48,13 +48,14 @@
 
 ## Features
 
-- **14 languages, including English and Bangla.** Type Bangla phonetically with English letters, the way Avro Phonetic works: `ami` becomes আমি. See [all supported languages](#languages).
+- **96 languages, including English and Bangla.** Type Bangla phonetically with English letters, the way Avro Phonetic works: `ami` becomes আমি. See [all supported languages](#languages).
 - **Smart suggestions.**
   - Word completions as you type, and spelling corrections.
   - A guess at your next word.
   - Bangla suggestions understand everyday spellings like `shundor` and `sundor`.
 - **Autocorrect you can undo.** Space fixes a misspelled word; press Backspace straight after to get your own spelling back.
 - **Learns your words**, such as names and slang, and keeps them on your phone, where you can see and delete them.
+- **Text shortcuts.** Type `tnku` and Space for "Thank you", or any shortcut you save.
 - **Emoji.** Nearly 2,000 emoji by category, the ones you use most first, and skin tones.
 - **Make it yours.**
   - Nine built-in themes, or create your own with any colours, fonts and a background photo.
@@ -77,11 +78,12 @@ It is not on Google Play yet. To install it:
 
 ## Set up
 
-Open **Quil Keyboard** from your app list. The setup screen walks you through three steps:
+Open **Quil Keyboard** from your app list. The setup screen walks you through four steps:
 
 1. **Turn on the keyboard.** Tap **Open settings** and switch on Quil Keyboard.
 2. **Make it your keyboard.** Tap **Choose keyboard** and pick Quil Keyboard.
-3. **Try it.** Type in the fields on the screen to see the keyboard for text, email, web addresses, numbers and passwords.
+3. **Add your languages.** English is built in. Tap **Choose languages**, then **Find languages**, and download Bangla or any other language you type (Bangla is 1.4 MB). You can skip this and do it later.
+4. **Try it.** Type in the fields on the screen to see the keyboard for text, email, web addresses, numbers and passwords.
 
 > **About Android's warning:** when you turn on any keyboard that isn't built into your phone, Android warns that it could collect what you type. Every such keyboard gets this warning. Quil Keyboard does not collect anything; see [Privacy](#privacy).
 
@@ -109,25 +111,57 @@ Open **Quil Keyboard** from your app list. The setup screen walks you through th
 ### Numbers and symbols
 
 - Tap **?123** for numbers and symbols, and **=\<** for more symbols.
-- **Hold** a letter in the top row to type its number, or hold a key for accented letters (è, ñ, ç …).
-- Turn on **Number row** in **Settings → Size and layout** to always see digits above the letters. Hold a digit there to type it in your other language: hold **1** for **১**.
+- **Hold** a key for more: every letter has a symbol, shown in its corner (hold **a** for **@**), the top row has the digits, and some letters have accented forms (è, ñ, ç …).
+- Turn on **Number row** in **Settings → Size and layout** to always see digits above the letters. Hold a digit there to type it in your other language: hold **1** for **১**. The symbol pages then get the same number of rows.
+
+### Holding the other keys
+
+| Hold | To |
+|---|---|
+| **Shift** | Turn on caps lock. Tap it again to turn it off |
+| **Enter** | Start a new line, even where Enter sends or searches |
+| **?123** | Go straight to the second page of symbols |
+| **Comma** | Type ; : … / & or @ |
+| **Smiley** | Open Quil Keyboard's settings |
+| **Space** | Switch to a different keyboard app |
+| **Backspace** | Keep deleting |
+
+### Text shortcuts
+
+Save a shortcut for text you type often, such as `tnku` for "Thank you":
+
+- **From any app:** select the text, tap **+ Save as shortcut** in the suggestion bar, type the shortcut and tap **Save**. You're back where you were.
+- **In the app:** **Settings → Text correction → Shortcuts**, where you can also change and delete them.
+- **To change or delete one while typing:** type the shortcut, then **hold** its text in the suggestion bar and choose **Edit shortcut** or **Delete shortcut**. After deleting, tap the bar to undo.
+
+Then:
+
+- Type the shortcut and press **Space**: it becomes the saved text. The suggestion bar shows the text while you type.
+- Only Space does this. If you keep typing (`tnkus`) or type punctuation, the shortcut stays as it is.
+- Press **Backspace** straight after to put the shortcut back.
+- Shortcuts work when typing English, and stay on your phone.
 
 ## Languages
 
-Quil Keyboard supports **14 languages, including English and Bangla**. English and Bangla are built in; the others are small free downloads from **Languages → More languages → Find languages** in the app.
+Quil Keyboard supports **96 languages, including English and Bangla**. English is built in; the others, Bangla included, are free downloads from **Languages → More languages → Find languages** in the app, or from the setup screen. Any downloaded language can be removed again.
 
-| Language | How you type it |
+- **Phonetic:** Bangla, the Indian languages and Russian are typed with English letters, which turn into the right script as you type.
+- **Keyboards:** the others have their own layouts, with letters like é, ł or ğ on a long press.
+
+Each language links to a guide on typing it ([all languages](https://masud70.github.io/quil-keyboard/languages.html)).
+
+| Region | Languages |
 |---|---|
-| [English](https://masud70.github.io/quil-keyboard/languages/en.html) | QWERTY keyboard |
-| [Bangla (বাংলা)](https://masud70.github.io/quil-keyboard/languages/bn.html) | Phonetic, with English letters (Avro) |
-| [Hindi](https://masud70.github.io/quil-keyboard/languages/hi.html), [Marathi](https://masud70.github.io/quil-keyboard/languages/mr.html), [Gujarati](https://masud70.github.io/quil-keyboard/languages/gu.html), [Punjabi](https://masud70.github.io/quil-keyboard/languages/pa.html) | Phonetic, with English letters |
-| [Telugu](https://masud70.github.io/quil-keyboard/languages/te.html), [Kannada](https://masud70.github.io/quil-keyboard/languages/kn.html), [Malayalam](https://masud70.github.io/quil-keyboard/languages/ml.html), [Tamil](https://masud70.github.io/quil-keyboard/languages/ta.html) | Phonetic, with English letters |
-| [Russian](https://masud70.github.io/quil-keyboard/languages/ru.html) | Latin letters, turned into Cyrillic |
-| [French](https://masud70.github.io/quil-keyboard/languages/fr.html) | AZERTY keyboard |
-| [German](https://masud70.github.io/quil-keyboard/languages/de.html) | QWERTZ keyboard |
-| [Spanish](https://masud70.github.io/quil-keyboard/languages/es.html) | QWERTY keyboard with ñ |
-
-Each language links to a guide on typing it.
+| Global | [English](https://masud70.github.io/quil-keyboard/languages/en.html) |
+| South Asia | [Bangla](https://masud70.github.io/quil-keyboard/languages/bn.html), [Gujarati](https://masud70.github.io/quil-keyboard/languages/gu.html), [Hindi](https://masud70.github.io/quil-keyboard/languages/hi.html), [Kannada](https://masud70.github.io/quil-keyboard/languages/kn.html), [Konkani](https://masud70.github.io/quil-keyboard/languages/kok.html), [Malayalam](https://masud70.github.io/quil-keyboard/languages/ml.html), [Marathi](https://masud70.github.io/quil-keyboard/languages/mr.html), [Nepali](https://masud70.github.io/quil-keyboard/languages/ne.html), [Odia](https://masud70.github.io/quil-keyboard/languages/or.html), [Punjabi](https://masud70.github.io/quil-keyboard/languages/pa.html), [Tamil](https://masud70.github.io/quil-keyboard/languages/ta.html), [Telugu](https://masud70.github.io/quil-keyboard/languages/te.html), [Urdu](https://masud70.github.io/quil-keyboard/languages/ur.html) |
+| Europe | [Albanian](https://masud70.github.io/quil-keyboard/languages/sq.html), [Basque](https://masud70.github.io/quil-keyboard/languages/eu.html), [Belarusian](https://masud70.github.io/quil-keyboard/languages/be.html), [Bosnian](https://masud70.github.io/quil-keyboard/languages/bs.html), [Bulgarian](https://masud70.github.io/quil-keyboard/languages/bg.html), [Catalan](https://masud70.github.io/quil-keyboard/languages/ca.html), [Croatian](https://masud70.github.io/quil-keyboard/languages/hr.html), [Czech](https://masud70.github.io/quil-keyboard/languages/cs.html), [Danish](https://masud70.github.io/quil-keyboard/languages/da.html), [Dutch](https://masud70.github.io/quil-keyboard/languages/nl.html), [Estonian](https://masud70.github.io/quil-keyboard/languages/et.html), [Faroese](https://masud70.github.io/quil-keyboard/languages/fo.html), [Finnish](https://masud70.github.io/quil-keyboard/languages/fi.html), [French](https://masud70.github.io/quil-keyboard/languages/fr.html), [Galician](https://masud70.github.io/quil-keyboard/languages/gl.html), [German](https://masud70.github.io/quil-keyboard/languages/de.html), [Greek](https://masud70.github.io/quil-keyboard/languages/el.html), [Hungarian](https://masud70.github.io/quil-keyboard/languages/hu.html), [Icelandic](https://masud70.github.io/quil-keyboard/languages/is.html), [Irish](https://masud70.github.io/quil-keyboard/languages/ga.html), [Italian](https://masud70.github.io/quil-keyboard/languages/it.html), [Latvian](https://masud70.github.io/quil-keyboard/languages/lv.html), [Lithuanian](https://masud70.github.io/quil-keyboard/languages/lt.html), [Luxembourgish](https://masud70.github.io/quil-keyboard/languages/lb.html), [Macedonian](https://masud70.github.io/quil-keyboard/languages/mk.html), [Maltese](https://masud70.github.io/quil-keyboard/languages/mt.html), [Norwegian](https://masud70.github.io/quil-keyboard/languages/nb.html), [Polish](https://masud70.github.io/quil-keyboard/languages/pl.html), [Portuguese](https://masud70.github.io/quil-keyboard/languages/pt.html), [Romanian](https://masud70.github.io/quil-keyboard/languages/ro.html), [Russian](https://masud70.github.io/quil-keyboard/languages/ru.html), [Scottish Gaelic](https://masud70.github.io/quil-keyboard/languages/gd.html), [Serbian](https://masud70.github.io/quil-keyboard/languages/sr.html), [Slovak](https://masud70.github.io/quil-keyboard/languages/sk.html), [Slovenian](https://masud70.github.io/quil-keyboard/languages/sl.html), [Spanish](https://masud70.github.io/quil-keyboard/languages/es.html), [Swedish](https://masud70.github.io/quil-keyboard/languages/sv.html), [Ukrainian](https://masud70.github.io/quil-keyboard/languages/uk.html), [Welsh](https://masud70.github.io/quil-keyboard/languages/cy.html) |
+| Western Asia | [Armenian](https://masud70.github.io/quil-keyboard/languages/hy.html), [Azerbaijani](https://masud70.github.io/quil-keyboard/languages/az.html), [Georgian](https://masud70.github.io/quil-keyboard/languages/ka.html), [Turkish](https://masud70.github.io/quil-keyboard/languages/tr.html) |
+| Central Asia | [Kazakh](https://masud70.github.io/quil-keyboard/languages/kk.html), [Kyrgyz](https://masud70.github.io/quil-keyboard/languages/ky.html), [Mongolian](https://masud70.github.io/quil-keyboard/languages/mn.html), [Tajik](https://masud70.github.io/quil-keyboard/languages/tg.html), [Uzbek](https://masud70.github.io/quil-keyboard/languages/uz.html) |
+| Middle East | [Arabic](https://masud70.github.io/quil-keyboard/languages/ar.html), [Hebrew](https://masud70.github.io/quil-keyboard/languages/he.html), [Kurdish (Kurmanji)](https://masud70.github.io/quil-keyboard/languages/ku.html), [Persian](https://masud70.github.io/quil-keyboard/languages/fa.html) |
+| Africa | [Afrikaans](https://masud70.github.io/quil-keyboard/languages/af.html), [Chichewa](https://masud70.github.io/quil-keyboard/languages/ny.html), [Hausa](https://masud70.github.io/quil-keyboard/languages/ha.html), [Igbo](https://masud70.github.io/quil-keyboard/languages/ig.html), [Kinyarwanda](https://masud70.github.io/quil-keyboard/languages/rw.html), [Lingala](https://masud70.github.io/quil-keyboard/languages/ln.html), [Luganda](https://masud70.github.io/quil-keyboard/languages/lg.html), [Malagasy](https://masud70.github.io/quil-keyboard/languages/mg.html), [Oromo](https://masud70.github.io/quil-keyboard/languages/om.html), [Sesotho](https://masud70.github.io/quil-keyboard/languages/st.html), [Setswana](https://masud70.github.io/quil-keyboard/languages/tn.html), [Shona](https://masud70.github.io/quil-keyboard/languages/sn.html), [Somali](https://masud70.github.io/quil-keyboard/languages/so.html), [Swahili](https://masud70.github.io/quil-keyboard/languages/sw.html), [Wolof](https://masud70.github.io/quil-keyboard/languages/wo.html), [Xhosa](https://masud70.github.io/quil-keyboard/languages/xh.html), [Yoruba](https://masud70.github.io/quil-keyboard/languages/yo.html), [Zulu](https://masud70.github.io/quil-keyboard/languages/zu.html) |
+| South-east Asia and the Pacific | [Cebuano](https://masud70.github.io/quil-keyboard/languages/ceb.html), [Filipino](https://masud70.github.io/quil-keyboard/languages/fil.html), [Indonesian](https://masud70.github.io/quil-keyboard/languages/id.html), [Javanese](https://masud70.github.io/quil-keyboard/languages/jv.html), [Malay](https://masud70.github.io/quil-keyboard/languages/ms.html), [Māori](https://masud70.github.io/quil-keyboard/languages/mi.html), [Sundanese](https://masud70.github.io/quil-keyboard/languages/su.html) |
+| The Americas | [Guarani](https://masud70.github.io/quil-keyboard/languages/gn.html), [Haitian Creole](https://masud70.github.io/quil-keyboard/languages/ht.html), [Quechua](https://masud70.github.io/quil-keyboard/languages/qu.html) |
+| Constructed and classical | [Esperanto](https://masud70.github.io/quil-keyboard/languages/eo.html), [Latin](https://masud70.github.io/quil-keyboard/languages/la.html) |
 
 ## Typing Bangla
 
@@ -160,7 +194,7 @@ Open the Quil Keyboard app to change any of these. Changes apply straight away.
 | Setting | What you can do |
 |---|---|
 | **Languages** | Turn English, Bangla and other languages on or off. Turn Bangla word suggestions on or off |
-| **Text correction** | Turn suggestions, autocorrect and next-word suggestions on or off. See and delete your **learned words**, or stop learning new ones |
+| **Text correction** | Turn suggestions, autocorrect and next-word suggestions on or off. Add **shortcuts** for text you type often. See and delete your **learned words**, or stop learning new ones |
 | **Themes** | Pick one of nine themes, including Quil Light and Quil Dark, or use one theme in light mode and another in dark mode. **Customise selected theme** to make your own with any colours, key shape, font and background picture |
 | **Size and layout** | Keyboard height, number row, key spacing, label size, key corners, key preview and one-handed mode |
 | **Sound and vibration** | Key sounds and vibration, each with its own strength |

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "tr",
+  "name": "Turkish",
+  "nativeName": "Türkçe",
+  "locale": "tr",
+  "layout": "tr_q"
+}

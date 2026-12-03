@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "bg",
+  "name": "Bulgarian",
+  "nativeName": "Български",
+  "locale": "bg",
+  "layout": "bg_phonetic"
+}

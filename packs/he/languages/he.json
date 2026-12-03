@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "he",
+  "name": "Hebrew",
+  "nativeName": "עברית",
+  "locale": "he",
+  "layout": "he_standard"
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "bs",
+  "name": "Bosnian",
+  "nativeName": "Bosanski",
+  "locale": "bs",
+  "layout": "bs_qwertz"
+}

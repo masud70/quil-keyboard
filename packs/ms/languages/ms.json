@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "ms",
+  "name": "Malay",
+  "nativeName": "Bahasa Melayu",
+  "locale": "ms",
+  "layout": "ms_qwerty"
+}

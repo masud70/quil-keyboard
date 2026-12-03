@@ -11,9 +11,7 @@ object BundledLayouts {
     const val ENGLISH = "en_qwerty"
     const val NUMPAD = "numpad"
     const val PHONE = "phone"
-    const val BANGLA_PHONETIC = "bn_phonetic"
-
-    val all = listOf(ENGLISH, BANGLA_PHONETIC, NUMPAD, PHONE)
+    val all = listOf(ENGLISH, NUMPAD, PHONE)
 }
 
 /**

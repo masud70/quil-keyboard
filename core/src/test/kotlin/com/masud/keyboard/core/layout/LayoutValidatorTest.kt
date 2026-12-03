@@ -48,6 +48,11 @@ class LayoutValidatorTest {
     }
 
     @Test
+    fun `scripts without capitals need no shift`() {
+        assertEquals(emptyList(), problems(textLayout(char("ب"), char("ש"), backspace, space, enter)))
+    }
+
+    @Test
     fun `text layout needs a letters sheet`() {
         val layout = textLayout(shift, backspace, space, enter).let {
             it.copy(sheets = mapOf("other" to it.sheet("letters")))

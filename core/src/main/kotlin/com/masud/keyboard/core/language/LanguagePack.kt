@@ -95,9 +95,11 @@ object LanguagePackLoader {
     }
 }
 
-/** IDs of the packs bundled in `assets/languages/` (FR-10, FR-12). */
+/**
+ * IDs of the packs bundled in `assets/languages/` (FR-10, FR-12). Only English is built in;
+ * every other language, Bangla included, is a download that can be removed.
+ */
 object BundledLanguages {
     const val ENGLISH = "en"
-    const val BANGLA = "bn"
-    val all = listOf(ENGLISH, BANGLA)
+    val all = listOf(ENGLISH)
 }

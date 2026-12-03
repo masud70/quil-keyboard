@@ -18,6 +18,7 @@ import kotlin.test.assertTrue
 class SuggestionEvaluationTest {
     private val assets = File(requireNotNull(System.getProperty("bundledAssetsDir")))
     private val suggestSources = File(requireNotNull(System.getProperty("suggestSourcesDir")))
+    private val bangla = File(requireNotNull(System.getProperty("banglaPackDir")))
     private val sentenceLimit = System.getProperty("evaluationSentences")?.toInt() ?: 200
 
     @Test
@@ -39,8 +40,8 @@ class SuggestionEvaluationTest {
 
     @Test
     fun bangla() {
-        val avro = PhoneticConverter(PhoneticRulesLoader.load(File(assets, "phonetic/avro.json").readText()))
-        val dir = File(suggestSources, "bn")
+        val avro = PhoneticConverter(PhoneticRulesLoader.load(File(bangla, "phonetic/avro.json").readText()))
+        val dir = File(bangla, "suggest/bn")
         val engine = PhoneticWordSuggesterLoader.load({ File(dir, it).takeIf(File::exists)?.readText() }, KeyProximity.QWERTY, avro::convert)
         val port = File(requireNotNull(System.getProperty("avroPortDir")))
         val avroDir = File(port, "dictionary/avro")

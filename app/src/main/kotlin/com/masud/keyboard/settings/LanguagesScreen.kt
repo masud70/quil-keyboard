@@ -14,6 +14,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,6 +24,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,7 +81,7 @@ fun LanguagesScreen(settings: SettingsHandle, onBack: () -> Unit) {
                     .padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("${pack.nativeName} · ${pack.name}", style = MaterialTheme.typography.bodyLarge)
+                    Text(if (pack.nativeName == pack.name) pack.name else "${pack.nativeName} · ${pack.name}", style = MaterialTheme.typography.bodyLarge)
                     val kind = stringResource(
                         if (pack.input == InputMethod.PHONETIC) R.string.languages_phonetic else R.string.languages_direct,
                     )
@@ -192,11 +194,29 @@ private fun MoreLanguages(installed: List<Language>, onInstalled: suspend (PackE
             val installedVersions = installed.mapNotNull { l -> l.download?.let { l.id to it.version } }.toMap()
             val bundledIds = installed.filter { it.download == null }.map { it.id }.toSet()
             // Bundled languages are never offered; installed ones only when there is a newer version.
-            val offered = c.packs.filter { it.id !in bundledIds && (installedVersions[it.id] ?: 0) < it.version }
+            val offered = c.packs
+                .filter { it.id !in bundledIds && (installedVersions[it.id] ?: 0) < it.version }
+                .sortedBy { it.name.lowercase() }
             if (offered.isEmpty()) {
                 Text(stringResource(R.string.languages_none), color = muted, modifier = Modifier.padding(16.dp))
             }
-            offered.forEach { entry ->
+            // A long list gets a search box; it matches the English and the native name.
+            var query by rememberSaveable { mutableStateOf("") }
+            if (offered.size > SEARCH_FROM) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    label = { Text(stringResource(R.string.languages_search)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
+            val q = query.trim()
+            val shown = if (q.isEmpty()) offered else offered.filter { it.name.contains(q, ignoreCase = true) || it.nativeName.contains(q, ignoreCase = true) }
+            if (offered.isNotEmpty() && shown.isEmpty()) {
+                Text(stringResource(R.string.languages_search_none), color = muted, modifier = Modifier.padding(16.dp))
+            }
+            shown.forEach { entry ->
                 val isUpdate = entry.id in installedVersions
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -204,7 +224,7 @@ private fun MoreLanguages(installed: List<Language>, onInstalled: suspend (PackE
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("${entry.nativeName} · ${entry.name}", style = MaterialTheme.typography.bodyLarge)
+                        Text(if (entry.nativeName == entry.name) entry.name else "${entry.name} · ${entry.nativeName}", style = MaterialTheme.typography.bodyLarge)
                         Text(
                             stringResource(R.string.languages_size, Formatter.formatShortFileSize(context, entry.size), entry.licence),
                             style = MaterialTheme.typography.bodyMedium,
@@ -253,3 +273,6 @@ private fun MoreLanguages(installed: List<Language>, onInstalled: suspend (PackE
         }
     }
 }
+
+/** The download list gets a search box once it is longer than this. */
+private const val SEARCH_FROM = 8

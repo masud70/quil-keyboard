@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "la",
+  "name": "Latin",
+  "nativeName": "Latina",
+  "locale": "la",
+  "layout": "la_qwerty"
+}

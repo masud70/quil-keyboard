@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "et",
+  "name": "Estonian",
+  "nativeName": "Eesti",
+  "locale": "et",
+  "layout": "et_qwerty"
+}

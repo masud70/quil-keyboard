@@ -262,10 +262,14 @@ class KeyboardViewRenderTest {
         assertEquals(heightWithout, view.measuredHeight, "the strip changed the keyboard's height")
         assertTrue(view.headroom < headroomWithout, "the headroom did not make way for the strip")
         assertFalse(empty.sameAs(draw(view)))
-        // The strip sits just under the headroom; the right half is the Roman text.
+        // The strip sits just under the headroom, in three equal cells even with two candidates:
+        // the middle one is the Roman text, and the empty third cell does nothing.
         val y = view.headroom + 10f
-        view.touch(MotionEvent.ACTION_DOWN, 300f, y)
-        view.touch(MotionEvent.ACTION_UP, 300f, y)
+        view.touch(MotionEvent.ACTION_DOWN, 380f, y)
+        view.touch(MotionEvent.ACTION_UP, 380f, y)
+        assertEquals(emptyList(), listener.events)
+        view.touch(MotionEvent.ACTION_DOWN, 200f, y)
+        view.touch(MotionEvent.ACTION_UP, 200f, y)
         assertEquals(listOf("pick:1"), listener.events)
     }
 

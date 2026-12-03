@@ -1,29 +1,24 @@
 ---
 layout: default
 title: Languages
-description: The 14 languages Quil Keyboard supports, and a guide to typing each one.
+description: The languages Quil Keyboard supports, and a guide to typing each one.
 ---
 
 # Languages
 
-Quil Keyboard supports **{{ site.language_count }} languages**. English and Bangla are built in; the others are small free downloads from **Languages → More languages → Find languages** in the app. Tap a language for a guide to typing it.
+Quil Keyboard supports **{{ site.data.languages.size }} languages**. English is built in; the others, Bangla included, are free downloads from **Languages → More languages → Find languages** in the app, and can be removed again. Tap a language for a guide to typing it.
+
+{% for region in site.data.regions %}
+{% assign in_region = site.data.languages | where: "region", region %}
+{% if in_region.size > 0 %}
+## {{ region }}
 
 | Language | How you type it | Included |
 |---|---|---|
-| [English](languages/en.html) | QWERTY keyboard | Built in |
-| [Bangla (বাংলা)](languages/bn.html) | Phonetic, with English letters (Avro) | Built in |
-| [Hindi (हिन्दी)](languages/hi.html) | Phonetic, with English letters | Download |
-| [Marathi (मराठी)](languages/mr.html) | Phonetic, with English letters | Download |
-| [Gujarati (ગુજરાતી)](languages/gu.html) | Phonetic, with English letters | Download |
-| [Punjabi (ਪੰਜਾਬੀ)](languages/pa.html) | Phonetic, with English letters | Download |
-| [Telugu (తెలుగు)](languages/te.html) | Phonetic, with English letters | Download |
-| [Kannada (ಕನ್ನಡ)](languages/kn.html) | Phonetic, with English letters | Download |
-| [Malayalam (മലയാളം)](languages/ml.html) | Phonetic, with English letters (Mozhi) | Download |
-| [Tamil (தமிழ்)](languages/ta.html) | Phonetic, with English letters | Download |
-| [Russian (Русский)](languages/ru.html) | Latin letters, turned into Cyrillic | Download |
-| [French (Français)](languages/fr.html) | AZERTY keyboard | Download |
-| [German (Deutsch)](languages/de.html) | QWERTZ keyboard | Download |
-| [Spanish (Español)](languages/es.html) | QWERTY keyboard with ñ | Download |
+{% for l in in_region %}| [{% if l.name == l.native %}{{ l.name }}{% else %}{{ l.name }} ({{ l.native }}){% endif %}](languages/{{ l.id }}.html) | {{ l.typing }} | {% if l.builtin %}Built in{% else %}Download{% endif %} |
+{% endfor %}
+{% endif %}
+{% endfor %}
 
 ## Phonetic typing
 

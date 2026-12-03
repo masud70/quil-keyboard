@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "lb",
+  "name": "Luxembourgish",
+  "nativeName": "Lëtzebuergesch",
+  "locale": "lb",
+  "layout": "lb_qwertz"
+}

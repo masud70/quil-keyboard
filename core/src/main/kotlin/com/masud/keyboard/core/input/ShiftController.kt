@@ -33,6 +33,12 @@ class ShiftController(private val doubleTapMillis: Long = 300L) {
         lastTapAt = if (state == ShiftState.ON) nowMillis else null
     }
 
+    /** Caps lock, from a long press on shift. */
+    fun lock() {
+        state = ShiftState.LOCKED
+        lastTapAt = null
+    }
+
     /** Call after a character is typed: one-shot shift ends, caps lock stays. */
     fun onCharacterTyped() {
         if (state == ShiftState.ON) state = ShiftState.OFF

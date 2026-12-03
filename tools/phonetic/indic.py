@@ -24,10 +24,16 @@ DEVANAGARI_VIRAMA = "्"
 ZWNJ = "‌"
 
 # Languages whose rules turn `.` into the danda (।); their full-stop key shows it.
-DANDA = {"hi", "pa"}
+DANDA = {"hi", "pa", "ne", "or"}
 
-SCRIPTS = {"hi": 0, "mr": 0, "pa": 0x100, "gu": 0x180, "ta": 0x280, "te": 0x300, "kn": 0x380, "ml": 0x400}
-SCRIPT_NAMES = {0: "DEVANAGARI", 0x100: "GURMUKHI", 0x180: "GUJARATI", 0x280: "TAMIL", 0x300: "TELUGU", 0x380: "KANNADA", 0x400: "MALAYALAM"}
+SCRIPTS = {
+    "hi": 0, "mr": 0, "ne": 0, "kok": 0, "pa": 0x100, "gu": 0x180, "or": 0x200,
+    "ta": 0x280, "te": 0x300, "kn": 0x380, "ml": 0x400,
+}
+SCRIPT_NAMES = {
+    0: "DEVANAGARI", 0x100: "GURMUKHI", 0x180: "GUJARATI", 0x200: "ORIYA", 0x280: "TAMIL",
+    0x300: "TELUGU", 0x380: "KANNADA", 0x400: "MALAYALAM",
+}
 
 
 def in_script(text, lang):
@@ -88,6 +94,12 @@ HINDI_CONSONANTS = {
 WESTERN_CONSONANTS = {
     **{k: v for k, v in HINDI_CONSONANTS.items() if k not in ("K", "G", "Rh", "R")},
     "z": "झ", "f": "फ", "q": "क", "L": "ळ",
+}
+
+# Odia has no nukta loan letters; its y is ୟ, and w and v are ୱ.
+ODIA_CONSONANTS = {
+    **{k: v for k, v in HINDI_CONSONANTS.items() if k not in ("K", "G", "z", "f", "q", "y", "v", "w")},
+    "z": "ज", "f": "फ", "q": "क", "L": "ळ", "y": "ୟ", "v": "ୱ", "w": "ୱ",
 }
 
 # (Roman, independent vowel, vowel sign after a consonant)
@@ -170,10 +182,13 @@ TIPPI, BINDI, ADDAK = "ੰ", "ਂ", "ੱ"
 # Rules
 
 
-def long_final_vowels(roman, independent, sign, s):
-    """A typed final a or i is long: kya -> क्या, hindi -> हिन्दी, hua -> हुआ."""
+def long_final_vowels(roman, independent, sign, s, long_finals=("a", "i")):
+    """A typed final a or i is long: kya -> क्या, hindi -> हिन्दी, hua -> हुआ.
+
+    Only for the vowels in [long_finals]: Nepali ends many words on the inherent a (chha -> छ),
+    and Odia on both a short a and i (paaNi -> ପାଣି)."""
     rules = []
-    if roman in ("a", "i"):
+    if roman in long_finals:
         long_sign, long_vowel = ("ा", "आ") if roman == "a" else ("ी", "ई")
         rules.append(rule(AFTER_CONSONANT + [WORD_END], s(long_sign)))
         rules.append(rule(AFTER_CONSONANT, s(sign)))
@@ -183,7 +198,7 @@ def long_final_vowels(roman, independent, sign, s):
     return rules
 
 
-def north(lang, consonants, vowels, join_all, chandrabindu, danda):
+def north(lang, consonants, vowels, join_all, chandrabindu, danda, long_finals=("a", "i")):
     s = lambda t: in_script(t, lang)
     out = []
     for roman, letter in consonants.items():
@@ -196,7 +211,7 @@ def north(lang, consonants, vowels, join_all, chandrabindu, danda):
         # gets its own pattern for it (krri -> कृ, not क्ृ).
         out.append({"find": roman + "rri", "replace": s(letter + "ृ")})
     for roman, independent, sign in vowels:
-        out.append({"find": roman, "replace": s(independent), "rules": long_final_vowels(roman, independent, sign, s)})
+        out.append({"find": roman, "replace": s(independent), "rules": long_final_vowels(roman, independent, sign, s, long_finals)})
     if chandrabindu:
         # Chandrabindu after aa and u sounds (हाँ, हूँ), anusvara elsewhere (में, मैं).
         out.append({"find": "M", "replace": s("ं"), "rules": (
@@ -327,10 +342,19 @@ def tamil():
 # ---------------------------------------------------------------------------------------------
 # Packs
 
+def odia(join_all):
+    """Hindi's rules in Odia, with a short final a and i. The ya-phala is the virama and ୟ,
+    as Unicode encodes it (dhanya -> ଧନ୍ୟ)."""
+    return north("or", ODIA_CONSONANTS, NORTH_VOWELS, join_all, True, True, long_finals=())
+
+
 LANGUAGES = [
     # id, English name, native name
     ("hi", "Hindi", "हिन्दी"),
     ("mr", "Marathi", "मराठी"),
+    ("ne", "Nepali", "नेपाली"),
+    ("kok", "Konkani", "कोंकणी"),
+    ("or", "Odia", "ଓଡ଼ିଆ"),
     ("gu", "Gujarati", "ગુજરાતી"),
     ("pa", "Punjabi", "ਪੰਜਾਬੀ"),
     ("te", "Telugu", "తెలుగు"),
@@ -347,7 +371,17 @@ def rule_sets(lang):
             ("hi_phonetic", "Hindi phonetic", north("hi", HINDI_CONSONANTS, NORTH_VOWELS, True, True, True)),
             ("hi_phonetic_open", "Hindi phonetic, consonants apart", north("hi", HINDI_CONSONANTS, NORTH_VOWELS, False, True, True)),
         ]
-    if lang in ("mr", "gu"):
+    if lang == "ne":
+        return [
+            ("ne_phonetic", "Nepali phonetic", north("ne", HINDI_CONSONANTS, NORTH_VOWELS, True, True, True, long_finals=("i",))),
+            ("ne_phonetic_open", "Nepali phonetic, consonants apart", north("ne", HINDI_CONSONANTS, NORTH_VOWELS, False, True, True, long_finals=("i",))),
+        ]
+    if lang == "or":
+        return [
+            ("or_phonetic", "Odia phonetic", odia(True)),
+            ("or_phonetic_open", "Odia phonetic, consonants apart", odia(False)),
+        ]
+    if lang in ("mr", "gu", "kok"):
         name = dict((i, n) for i, n, _ in LANGUAGES)[lang]
         return [
             (f"{lang}_phonetic", f"{name} phonetic", north(lang, WESTERN_CONSONANTS, WESTERN_VOWELS, True, False, False)),

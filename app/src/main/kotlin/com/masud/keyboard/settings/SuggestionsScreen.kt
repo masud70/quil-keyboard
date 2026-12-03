@@ -26,8 +26,8 @@ import com.masud.keyboard.data.LearnedStore
 import kotlinx.coroutines.launch
 
 /**
- * Word suggestions, autocorrect, next-word prediction and learned words (FR-30 to FR-33). The
- * learned words can be seen and deleted here.
+ * Word suggestions, autocorrect, next-word prediction, text shortcuts and learned words (FR-30
+ * to FR-33). Shortcuts are edited here, and learned words can be seen and deleted.
  */
 @Composable
 fun SuggestionsScreen(settings: SettingsHandle, onBack: () -> Unit) {
@@ -52,6 +52,8 @@ fun SuggestionsScreen(settings: SettingsHandle, onBack: () -> Unit) {
         SwitchRow(R.string.suggestions_learn, s.learnWords, stringResource(R.string.suggestions_learn_summary)) { on ->
             settings.update { copy(suggestions = suggestions.copy(learnWords = on)) }
         }
+
+        ShortcutsSection()
 
         SectionTitle(R.string.suggestions_learned)
         val languages = learned.languages.keys.filter { learned.learned(it).isNotEmpty() }.sorted()

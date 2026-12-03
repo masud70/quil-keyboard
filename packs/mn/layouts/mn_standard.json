@@ -1,0 +1,413 @@
+{
+  "schemaVersion": 1,
+  "id": "mn_standard",
+  "name": "Монгол",
+  "locale": "mn",
+  "kind": "text",
+  "numberRow": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "0"
+  ],
+  "sheets": {
+    "letters": {
+      "rows": [
+        [
+          {
+            "type": "spacer",
+            "width": 0.5
+          },
+          {
+            "type": "char",
+            "value": "ф",
+            "popup": [
+              "1"
+            ]
+          },
+          {
+            "type": "char",
+            "value": "ц",
+            "popup": [
+              "2"
+            ]
+          },
+          {
+            "type": "char",
+            "value": "у",
+            "popup": [
+              "3"
+            ]
+          },
+          {
+            "type": "char",
+            "value": "ж",
+            "popup": [
+              "4"
+            ]
+          },
+          {
+            "type": "char",
+            "value": "э",
+            "popup": [
+              "5"
+            ]
+          },
+          {
+            "type": "char",
+            "value": "н",
+            "popup": [
+              "6"
+            ]
+          },
+          {
+            "type": "char",
+            "value": "г",
+            "popup": [
+              "7"
+            ]
+          },
+          {
+            "type": "char",
+            "value": "ш",
+            "popup": [
+              "8"
+            ]
+          },
+          {
+            "type": "char",
+            "value": "ү",
+            "popup": [
+              "9"
+            ]
+          },
+          {
+            "type": "char",
+            "value": "з",
+            "popup": [
+              "0"
+            ]
+          },
+          {
+            "type": "char",
+            "value": "к"
+          },
+          {
+            "type": "char",
+            "value": "ъ"
+          },
+          {
+            "type": "spacer",
+            "width": 0.5
+          }
+        ],
+        [
+          {
+            "type": "spacer",
+            "width": 1.0
+          },
+          {
+            "type": "char",
+            "value": "й"
+          },
+          {
+            "type": "char",
+            "value": "ы"
+          },
+          {
+            "type": "char",
+            "value": "б"
+          },
+          {
+            "type": "char",
+            "value": "ө"
+          },
+          {
+            "type": "char",
+            "value": "а"
+          },
+          {
+            "type": "char",
+            "value": "х"
+          },
+          {
+            "type": "char",
+            "value": "р"
+          },
+          {
+            "type": "char",
+            "value": "о"
+          },
+          {
+            "type": "char",
+            "value": "л"
+          },
+          {
+            "type": "char",
+            "value": "д"
+          },
+          {
+            "type": "char",
+            "value": "п"
+          },
+          {
+            "type": "spacer",
+            "width": 1.0
+          }
+        ],
+        [
+          {
+            "type": "shift",
+            "width": 1.5
+          },
+          {
+            "type": "char",
+            "value": "я"
+          },
+          {
+            "type": "char",
+            "value": "ч"
+          },
+          {
+            "type": "char",
+            "value": "ё"
+          },
+          {
+            "type": "char",
+            "value": "с"
+          },
+          {
+            "type": "char",
+            "value": "м"
+          },
+          {
+            "type": "char",
+            "value": "и"
+          },
+          {
+            "type": "char",
+            "value": "т"
+          },
+          {
+            "type": "char",
+            "value": "ь"
+          },
+          {
+            "type": "char",
+            "value": "в"
+          },
+          {
+            "type": "char",
+            "value": "ю"
+          },
+          {
+            "type": "backspace",
+            "width": 1.5
+          }
+        ],
+        [
+          {
+            "type": "sheet",
+            "target": "symbols",
+            "label": "?123",
+            "width": 1.5
+          },
+          {
+            "type": "emoji"
+          },
+          {
+            "type": "char",
+            "value": ",",
+            "variants": {
+              "email": "@",
+              "url": "/"
+            }
+          },
+          {
+            "type": "space",
+            "width": 4
+          },
+          {
+            "type": "char",
+            "value": ".",
+            "popup": [
+              "?",
+              "!",
+              "'",
+              "\"",
+              "-",
+              ":",
+              ";",
+              "«",
+              "»"
+            ],
+            "variants": {
+              "url": {
+                "type": "char",
+                "value": ".",
+                "popup": [
+                  ".com",
+                  ".org",
+                  ".net",
+                  ".bd"
+                ]
+              }
+            }
+          },
+          {
+            "type": "enter",
+            "width": 1.5
+          }
+        ]
+      ]
+    },
+    "symbols": {
+      "rows": [
+        [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "0"
+        ],
+        [
+          "@",
+          "#",
+          {
+            "type": "char",
+            "value": "$",
+            "popup": [
+              "₮",
+              "৳",
+              "€",
+              "£",
+              "¥",
+              "₹",
+              "¢"
+            ]
+          },
+          "_",
+          "&",
+          "-",
+          "+",
+          "(",
+          ")",
+          "/"
+        ],
+        [
+          {
+            "type": "sheet",
+            "target": "symbols_more",
+            "label": "=\\<",
+            "width": 1.5
+          },
+          "*",
+          "\"",
+          "'",
+          ":",
+          ";",
+          "!",
+          "?",
+          {
+            "type": "backspace",
+            "width": 1.5
+          }
+        ],
+        [
+          {
+            "type": "sheet",
+            "target": "letters",
+            "label": "ABC",
+            "width": 1.5
+          },
+          ",",
+          {
+            "type": "space",
+            "width": 5
+          },
+          ".",
+          {
+            "type": "enter",
+            "width": 1.5
+          }
+        ]
+      ]
+    },
+    "symbols_more": {
+      "rows": [
+        [
+          "~",
+          "`",
+          "|",
+          "•",
+          "√",
+          "π",
+          "÷",
+          "×",
+          "¶",
+          "∆"
+        ],
+        [
+          "£",
+          "€",
+          "¥",
+          "৳",
+          "^",
+          "°",
+          "=",
+          "{",
+          "}",
+          "\\"
+        ],
+        [
+          {
+            "type": "sheet",
+            "target": "symbols",
+            "label": "?123",
+            "width": 1.5
+          },
+          "%",
+          "©",
+          "®",
+          "™",
+          "✓",
+          "[",
+          "]",
+          {
+            "type": "backspace",
+            "width": 1.5
+          }
+        ],
+        [
+          {
+            "type": "sheet",
+            "target": "letters",
+            "label": "ABC",
+            "width": 1.5
+          },
+          "<",
+          {
+            "type": "space",
+            "width": 5
+          },
+          ">",
+          {
+            "type": "enter",
+            "width": 1.5
+          }
+        ]
+      ]
+    }
+  }
+}

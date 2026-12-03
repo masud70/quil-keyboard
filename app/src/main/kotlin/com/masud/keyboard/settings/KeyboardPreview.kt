@@ -24,6 +24,7 @@ import com.masud.keyboard.core.input.EnterAction
 import com.masud.keyboard.core.input.ShiftState
 import com.masud.keyboard.core.layout.BundledLayouts
 import com.masud.keyboard.core.layout.KeyboardLayout
+import com.masud.keyboard.core.layout.SheetRows
 import com.masud.keyboard.core.settings.Appearance
 import com.masud.keyboard.core.theme.KeyboardTheme
 import com.masud.keyboard.core.theme.ThemeColor
@@ -54,10 +55,8 @@ fun KeyboardPreview(theme: KeyboardTheme, appearance: Appearance, modifier: Modi
         modifier = modifier.fillMaxWidth(),
         update = { view ->
             view.setStyle(style)
-            val rows = buildList {
-                if (appearance.numberRow) add(layout.numberRow)
-                addAll(layout.sheet(KeyboardLayout.SHEET_LETTERS).rows)
-            }
+            val numberRow = layout.numberRow.takeIf { appearance.numberRow && it.isNotEmpty() }
+            val rows = SheetRows.build(layout, KeyboardLayout.SHEET_LETTERS, variant = null, numberRow = numberRow)
             view.setKeyboard(rows, ShiftState.OFF, EnterAction.NEWLINE, Locale.ENGLISH, layout.name)
         },
     )

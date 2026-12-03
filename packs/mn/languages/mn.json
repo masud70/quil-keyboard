@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "mn",
+  "name": "Mongolian",
+  "nativeName": "Монгол",
+  "locale": "mn",
+  "layout": "mn_standard"
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "cy",
+  "name": "Welsh",
+  "nativeName": "Cymraeg",
+  "locale": "cy",
+  "layout": "cy_qwerty"
+}

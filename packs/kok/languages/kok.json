@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "kok",
+  "name": "Konkani",
+  "nativeName": "कोंकणी",
+  "locale": "kok",
+  "layout": "kok_phonetic",
+  "input": "phonetic",
+  "phoneticRules": "kok_phonetic",
+  "alternativeRules": ["kok_phonetic_open"]
+}

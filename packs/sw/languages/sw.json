@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "sw",
+  "name": "Swahili",
+  "nativeName": "Kiswahili",
+  "locale": "sw",
+  "layout": "sw_qwerty"
+}

@@ -33,9 +33,6 @@ tasks.test {
     inputs.dir(bundledAssetsDir.dir("themes"))
         .withPathSensitivity(PathSensitivity.RELATIVE)
         .withPropertyName("bundledThemes")
-    inputs.dir(bundledAssetsDir.dir("phonetic"))
-        .withPathSensitivity(PathSensitivity.RELATIVE)
-        .withPropertyName("bundledPhoneticRules")
     inputs.dir(bundledAssetsDir.dir("emoji"))
         .withPathSensitivity(PathSensitivity.RELATIVE)
         .withPropertyName("bundledEmoji")
@@ -51,6 +48,8 @@ tasks.test {
     // Downloadable language packs (FR-12) are checked like bundled ones.
     val packSources = rootProject.layout.projectDirectory.dir("packs")
     systemProperty("packSourcesDir", packSources.asFile.absolutePath)
+    // Bangla is a pack too; many tests use its Avro rules and word data.
+    systemProperty("banglaPackDir", packSources.dir("bn").asFile.absolutePath)
     inputs.dir(packSources)
         .withPathSensitivity(PathSensitivity.RELATIVE)
         .withPropertyName("packSources")
@@ -76,6 +75,7 @@ val evaluateSuggestions by tasks.registering(Test::class) {
     filter { includeTestsMatching("*SuggestionEvaluationTest") }
     systemProperty("bundledAssetsDir", bundledAssetsDir.asFile.absolutePath)
     systemProperty("evaluationSentences", "2000")
+    systemProperty("banglaPackDir", rootProject.layout.projectDirectory.dir("packs/bn").asFile.absolutePath)
     systemProperty("suggestSourcesDir", rootProject.layout.projectDirectory.dir("app/src/main/suggest").asFile.absolutePath)
     systemProperty("avroPortDir", layout.projectDirectory.dir("src/test/resources/avro-port").asFile.absolutePath)
     systemProperty("evaluationReport", layout.buildDirectory.file("reports/suggestions.md").get().asFile.absolutePath)

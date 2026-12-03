@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "hy",
+  "name": "Armenian",
+  "nativeName": "Հայերեն",
+  "locale": "hy",
+  "layout": "hy_phonetic"
+}

@@ -39,6 +39,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Saving and editing shortcuts from the keyboard: a dialog over the app being typed
+             in. Its own task (no affinity), so closing it returns to that app, not to the settings. -->
+        <activity
+            android:name=".settings.ShortcutActivity"
+            android:exported="false"
+            android:process=":settings"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.Quil.Dialog"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
+
         <service
             android:name=".ime.KeyboardImeService"
             android:exported="true"

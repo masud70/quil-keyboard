@@ -1,5 +1,6 @@
 package com.masud.keyboard.ime
 
+import android.content.Intent
 import android.content.res.Configuration
 import android.inputmethodservice.InputMethodService
 import android.os.Build
@@ -23,10 +24,10 @@ import com.masud.keyboard.core.input.FieldType
 import com.masud.keyboard.core.input.KeyboardMode
 import com.masud.keyboard.core.input.KeyboardModeSelector
 import com.masud.keyboard.core.input.PhoneticComposer
-import com.masud.keyboard.core.input.WordComposer
-import com.masud.keyboard.core.input.previousWord
 import com.masud.keyboard.core.input.ShiftController
 import com.masud.keyboard.core.input.ShiftState
+import com.masud.keyboard.core.input.WordComposer
+import com.masud.keyboard.core.input.previousWord
 import com.masud.keyboard.core.language.BundledLanguages
 import com.masud.keyboard.core.language.InputMethod
 import com.masud.keyboard.core.layout.KeyDef
@@ -34,12 +35,14 @@ import com.masud.keyboard.core.layout.KeyType
 import com.masud.keyboard.core.layout.KeyboardLayout
 import com.masud.keyboard.core.layout.LayoutKind
 import com.masud.keyboard.core.layout.NumberRow
+import com.masud.keyboard.core.layout.SheetRows
 import com.masud.keyboard.core.settings.KeyboardSettings
 import com.masud.keyboard.core.settings.Languages
 import com.masud.keyboard.core.settings.OneHandedMode
 import com.masud.keyboard.core.suggest.KeyProximity
 import com.masud.keyboard.core.suggest.LearnedWords
 import com.masud.keyboard.core.suggest.PendingLearning
+import com.masud.keyboard.core.suggest.TextShortcuts
 import com.masud.keyboard.core.suggest.WordSuggester
 import com.masud.keyboard.data.Dictionaries
 import com.masud.keyboard.data.Emojis
@@ -47,9 +50,12 @@ import com.masud.keyboard.data.Language
 import com.masud.keyboard.data.LanguagePacks
 import com.masud.keyboard.data.LearnedStore
 import com.masud.keyboard.data.SettingsStore
+import com.masud.keyboard.data.ShortcutStore
 import com.masud.keyboard.data.Themes
 import com.masud.keyboard.keyboard.KeyboardStyle
 import com.masud.keyboard.keyboard.KeyboardView
+import com.masud.keyboard.settings.MainActivity
+import com.masud.keyboard.settings.ShortcutActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -126,8 +132,11 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
     private var predictions: List<String> = emptyList()
     private var predictionRequest = 0
 
-    /** The last autocorrection, which Backspace straight after undoes (FR-31). */
-    private class Undo(val committed: String, val original: String)
+    /**
+     * The last autocorrection or shortcut, which Backspace straight after undoes (FR-31).
+     * Undoing an autocorrection learns the word as typed; undoing a shortcut doesn't.
+     */
+    private class Undo(val committed: String, val original: String, val learnOriginal: Boolean = true)
     private var undo: Undo? = null
 
     /** Words whose autocorrection the user undid in this session; Space leaves them alone. */
@@ -141,6 +150,18 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
 
     /** The user's learned words (FR-33): as last read from [LearnedStore], plus [pendingLearning]. */
     private var learned = LearnedWords()
+
+    /** The user's text shortcuts (tnku → Thank you), expanded by Space. */
+    private var shortcuts = TextShortcuts()
+
+    /** Selected text the strip offers to save as a shortcut, or null. */
+    private var shortcutOffer: String? = null
+
+    /** The shortcut whose actions (edit, delete) the strip shows after a long press on its text. */
+    private var shortcutMenu: TextShortcuts.Shortcut? = null
+
+    /** A shortcut just deleted from the strip, which it offers to bring back. */
+    private var deletedShortcut: TextShortcuts.Shortcut? = null
 
     /** Learning not saved yet; saved in batches ([flushLearning]), not on every word. */
     private val pendingLearning = PendingLearning()
@@ -165,6 +186,18 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
                 // Changes not saved yet still count.
                 learned = pendingLearning.applyTo(words)
                 applyLearnedWords()
+            }
+        }
+        scope.launch {
+            ShortcutStore.get(this@KeyboardImeService).data.collect { saved ->
+                val hadAny = shortcuts.shortcuts.isNotEmpty()
+                shortcuts = saved
+                // Shortcuts need the word being typed, even with suggestions turned off.
+                if (hadAny != saved.shortcuts.isNotEmpty()) {
+                    finishComposing()
+                    selectMode()
+                    render()
+                }
             }
         }
     }
@@ -258,6 +291,9 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
         composer?.clear()
         resetWords()
         keyboardView?.showEmoji(null)
+        shortcutOffer = null
+        shortcutMenu = null
+        deletedShortcut = null
         fieldInfo = EditorInfoMapper.map(info.inputType, info.imeOptions)
         selectMode()
         sheetId = mode.sheetId
@@ -293,9 +329,33 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
             currentInputConnection?.finishComposingText()
             updateStrip()
         }
+        // Typing on, or moving the cursor, puts the strip back to suggestions.
+        if ((oldSelStart != newSelStart || oldSelEnd != newSelEnd) && (shortcutMenu != null || deletedShortcut != null)) {
+            shortcutMenu = null
+            deletedShortcut = null
+            updateStrip()
+        }
+        updateShortcutOffer(newSelStart, newSelEnd)
         val before = shift.state
         updateAutoCaps()
         if (shift.state != before) render()
+    }
+
+    /**
+     * While text is selected, the strip offers to save it as a shortcut. Not in password or
+     * private fields, and not for text that already is a shortcut's.
+     */
+    private fun updateShortcutOffer(selStart: Int, selEnd: Int) {
+        val offer = if (selStart != selEnd && mayLearnHistory && fieldInfo.type == FieldType.TEXT) {
+            currentInputConnection?.getSelectedText(0)?.toString()
+                ?.takeIf { TextShortcuts.isValidText(it) && shortcuts.shortcuts.none { s -> s.text == it } }
+        } else {
+            null
+        }
+        if (offer != shortcutOffer) {
+            shortcutOffer = offer
+            updateStrip()
+        }
     }
 
     // --- KeyboardView.Listener ---
@@ -400,6 +460,15 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
     private fun commitWord(separator: String) {
         val ic = currentInputConnection ?: return
         val typed = words.text
+        // Only Space expands a shortcut; Backspace straight after puts the shortcut back.
+        val expansion = if (separator == " ") shortcuts.expansionFor(typed) else null
+        if (expansion != null) {
+            ic.commitText(expansion + separator, 1)
+            undo = Undo(expansion + separator, typed + separator, learnOriginal = false)
+            words.clear()
+            latestTyped = ""
+            return
+        }
         val result = words.suggestions ?: suggestNow(typed)
         val fix = result?.takeIf { it.autocorrected && autocorrects && typed.lowercase() !in keptAsTyped }?.commit
         val commit = fix ?: typed
@@ -608,8 +677,10 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
                     ic.deleteSurroundingText(u.committed.length, 0)
                     ic.commitText(u.original, 1)
                     val original = u.original.trimEnd()
-                    if (mayLearn) keptAsTyped += original.lowercase()
-                    learn(original, now = true)
+                    if (u.learnOriginal) {
+                        if (mayLearn) keptAsTyped += original.lowercase()
+                        learn(original, now = true)
+                    }
                     predictions = emptyList()
                     updateStrip()
                 } else if (c != null && c.backspace()) {
@@ -645,6 +716,48 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
             KeyType.EMOJI -> openEmoji()
             KeyType.CHAR, KeyType.SPACER -> Unit // Characters arrive through onText.
         }
+    }
+
+    /** Long presses on the special keys of the letters sheet, so every key does something when held. */
+    override fun onKeyLongPress(key: KeyDef) {
+        when (key.type) {
+            // Caps lock.
+            KeyType.SHIFT -> {
+                shift.lock()
+                render()
+            }
+            // A new line, even in fields where Enter sends or searches.
+            KeyType.ENTER -> {
+                finishComposing()
+                undo = null
+                predictions = emptyList()
+                currentInputConnection?.commitText("\n", 1)
+                updateStrip()
+            }
+            // ?123 goes straight to the second symbols page.
+            KeyType.SHEET -> {
+                val target = requireNotNull(key.target)
+                val more = layout.sheets.keys.firstOrNull { it != target && it != KeyboardLayout.SHEET_LETTERS && it != sheetId }
+                showSheet(if (target != KeyboardLayout.SHEET_LETTERS && more != null) more else target)
+            }
+            // The emoji key opens the keyboard's settings.
+            KeyType.EMOJI -> {
+                finishComposing()
+                startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+            else -> onKey(key)
+        }
+    }
+
+    /** Holding a shortcut's text in the strip shows its actions: edit, delete, cancel. */
+    override fun onSuggestionLongPressed(index: Int): Boolean {
+        if (wordLanguage == null || !words.isComposing || index != 0) return false
+        val typed = words.text
+        val shortcut = shortcuts.shortcuts.firstOrNull { it.trigger.equals(typed, ignoreCase = true) } ?: return false
+        if (stripItems.getOrNull(0) != shortcuts.expansionFor(typed)) return false
+        shortcutMenu = shortcut
+        updateStrip()
+        return true
     }
 
     override fun onKeyboardPickerRequested() {
@@ -709,6 +822,31 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
     private val mayLearnHistory: Boolean get() = !fieldInfo.noPersonalizedLearning && fieldInfo.type != FieldType.PASSWORD
 
     override fun onSuggestionPicked(index: Int) {
+        if (stripItems.getOrNull(index).isNullOrBlank()) return
+        shortcutOffer?.let { selected ->
+            ShortcutActivity.save(this, selected)
+            return
+        }
+        shortcutMenu?.let { shortcut ->
+            shortcutMenu = null
+            when (index) {
+                STRIP_EDIT -> ShortcutActivity.edit(this, shortcut.trigger)
+                STRIP_DELETE -> {
+                    deletedShortcut = shortcut
+                    shortcuts = shortcuts.remove(shortcut.trigger)
+                    scope.launch { ShortcutStore.get(this@KeyboardImeService).updateData { it.remove(shortcut.trigger) } }
+                }
+            }
+            updateStrip()
+            return
+        }
+        deletedShortcut?.let { shortcut ->
+            deletedShortcut = null
+            shortcuts = shortcuts.put(shortcut.trigger, shortcut.text)
+            scope.launch { ShortcutStore.get(this@KeyboardImeService).updateData { it.put(shortcut.trigger, shortcut.text) } }
+            updateStrip()
+            return
+        }
         if (wordLanguage != null) {
             val text = stripItems.getOrNull(index) ?: return
             val ic = currentInputConnection ?: return
@@ -768,7 +906,7 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
         if (newSuggestionLanguage?.id != suggestionLanguage?.id) predictions = emptyList()
         suggestionLanguage = newSuggestionLanguage
         val s = settings?.suggestions
-        val wantsWords = s == null || s.show || s.autocorrect || s.nextWord
+        val wantsWords = s == null || s.show || s.autocorrect || s.nextWord || shortcuts.shortcuts.isNotEmpty()
         val newWordLanguage = language.takeIf {
             wantsWords && pack.suggestions != null && composer == null && fieldInfo.type == FieldType.TEXT && mode.layoutId == pack.layout
         }
@@ -863,8 +1001,22 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
         var primary = 0
         stripItems = when {
             keyboardView?.isEmojiOpen == true -> emptyList()
+            // Selected text: the whole strip offers to save it as a shortcut.
+            shortcutOffer != null -> listOf(getString(R.string.shortcuts_save_selection))
+            shortcutMenu != null -> listOf(
+                getString(R.string.shortcuts_strip_edit),
+                getString(R.string.shortcuts_strip_delete),
+                getString(R.string.cancel),
+            ).also { primary = -1 }
+            deletedShortcut != null -> listOf(getString(R.string.shortcuts_strip_deleted, deletedShortcut?.trigger))
             composer?.isComposing == true -> composer?.stripChoices().orEmpty()
             composer != null -> predictions.also { primary = -1 }
+            wordLanguage != null && words.isComposing && shortcuts.expansionFor(words.text) != null -> {
+                // A shortcut: Space will type its text, so the strip shows that first.
+                val expansion = requireNotNull(shortcuts.expansionFor(words.text))
+                val others = words.suggestions?.words.orEmpty().takeIf { settings?.suggestions?.show != false }.orEmpty()
+                (listOf(expansion) + others.filter { it != expansion }).take(3).also { primary = 0 }
+            }
             wordLanguage != null && words.isComposing -> {
                 val result = words.suggestions
                 if (result == null || settings?.suggestions?.show == false) {
@@ -881,7 +1033,12 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
         val view = keyboardView ?: return
         // The strip shows in ordinary text fields only, never for passwords or numbers.
         val visible = fieldInfo.type == FieldType.TEXT && layout.kind == LayoutKind.TEXT
-        view.setSuggestions(visible, stripItems, primary = if (stripItems.isEmpty()) -1 else primary)
+        view.setSuggestions(
+            visible,
+            stripItems,
+            primary = if (stripItems.isEmpty()) -1 else primary,
+            fullWidth = shortcutOffer != null || deletedShortcut != null,
+        )
     }
 
     private fun showSheet(id: String) {
@@ -917,16 +1074,8 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
     private fun render() {
         val view = keyboardView ?: return
         val layout = layout
-        val sheet = layout.sheet(sheetId)
-        val numberRow = shouldShowNumberRow(mode, layout)
-        val rows = buildList {
-            if (numberRow) add(NumberRow.withOtherDigits(layout.numberRow, otherNumberRows()))
-            sheet.rows.forEach { row ->
-                val keys = row.map { it.forVariant(mode.variant) }
-                // The number row types digits, so the letters don't offer them on a long press.
-                add(if (numberRow) NumberRow.withoutDigitPopups(keys) else keys)
-            }
-        }
+        val numberRow = if (shouldShowNumberRow(mode, layout)) NumberRow.withOtherDigits(layout.numberRow, otherNumberRows()) else null
+        val rows = SheetRows.build(layout, sheetId, mode.variant, numberRow)
         view.setKeyboard(
             rows = rows,
             // Shift only applies to letters; symbol sheets are never upper-cased.
@@ -946,10 +1095,14 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
         .mapNotNull { language -> runCatching { layouts.get(language.pack.layout, language).numberRow }.getOrNull() }
 
     private fun shouldShowNumberRow(mode: KeyboardMode, layout: KeyboardLayout) =
-        mode.showNumberRow && sheetId == KeyboardLayout.SHEET_LETTERS && layout.numberRow.isNotEmpty()
+        mode.showNumberRow && layout.kind == LayoutKind.TEXT && layout.numberRow.isNotEmpty()
 
     private companion object {
         const val TAG = "KeyboardIme"
+
+        /** The shortcut actions in the strip, by cell. */
+        const val STRIP_EDIT = 0
+        const val STRIP_DELETE = 1
 
         const val CHANDRABINDU = "\u0981"
         const val AVRO_CHANDRABINDU = "^"

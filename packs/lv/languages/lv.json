@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "lv",
+  "name": "Latvian",
+  "nativeName": "Latviešu",
+  "locale": "lv",
+  "layout": "lv_qwerty"
+}

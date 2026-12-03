@@ -1,6 +1,6 @@
 # Language packs and phonetic rules (schema version 1)
 
-A language is a small JSON file that names a layout and says how key presses become text, so adding a language needs no code change (FR-14). English and Bangla are bundled (FR-12).
+A language is a small JSON file that names a layout and says how key presses become text, so adding a language needs no code change (FR-14). English is bundled; Bangla and the others are downloadable packs (FR-12) in `packs/`.
 
 ```
 app/src/main/assets/

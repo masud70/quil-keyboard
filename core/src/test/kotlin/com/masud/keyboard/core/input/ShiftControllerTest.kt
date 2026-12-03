@@ -47,4 +47,14 @@ class ShiftControllerTest {
         shift.setAutoCaps(false)
         assertEquals(ShiftState.LOCKED, shift.state)
     }
+
+    @Test
+    fun `a long press locks, and a tap unlocks`() {
+        shift.lock()
+        assertEquals(ShiftState.LOCKED, shift.state)
+        shift.setAutoCaps(false)
+        assertEquals(ShiftState.LOCKED, shift.state)
+        shift.onShiftTap(1_000)
+        assertEquals(ShiftState.OFF, shift.state)
+    }
 }

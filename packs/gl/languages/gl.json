@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "gl",
+  "name": "Galician",
+  "nativeName": "Galego",
+  "locale": "gl",
+  "layout": "gl_qwerty"
+}

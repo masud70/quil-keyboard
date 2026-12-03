@@ -8,13 +8,14 @@ The homepage at https://masud70.github.io/quil-keyboard/, built with Jekyll by G
 |---|---|
 | `index.html` | Home page |
 | `get-started.md` | Install, setup and everyday use |
-| `languages.md` | List of supported languages |
+| `languages.md` | List of supported languages, by region |
 | `languages/<id>.md` | Typing guide for one language, named by its language id (`bn`, `hi`, …) |
 | `privacy.md` | Privacy |
 | `_layouts/default.html` | Header, footer and page frame shared by every page |
 | `assets/css/style.css` | Styles, with light and dark mode |
 | `assets/img/` | Icon, logo and screenshots (also used by the main README) |
-| `_config.yml` | Site name, address, GitHub repository and language count |
+| `_config.yml` | Site name, address and GitHub repository |
+| `_data/languages.yml` | Every language, for the Languages page (generated, don't edit) |
 
 ## Making changes
 
@@ -35,7 +36,7 @@ If the GitHub account or repository name changes, update `url`, `baseurl` and `r
 
 So if a guide gets an example wrong, or a keyboard change breaks an example, the build fails and points at the line. Other tables and text are not checked.
 
-When adding a language, add `languages/<id>.md`, a row in `languages.md`, a chip on the home page, and raise `language_count` in `_config.yml`.
+Keyboard-layout languages are written by `tools/languages/keyboards.py`, which also writes their guides and `_data/languages.yml`, the list the Languages page and home page show. A phonetic language needs a hand-written guide in `languages/`; run the script afterwards to add it to the list.
 
 ## Previewing locally
 

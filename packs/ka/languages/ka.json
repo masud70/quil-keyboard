@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "ka",
+  "name": "Georgian",
+  "nativeName": "ქართული",
+  "locale": "ka",
+  "layout": "ka_standard",
+  "autoCapitalize": false
+}

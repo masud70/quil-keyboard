@@ -12,6 +12,7 @@ Quil Keyboard is built so that what you type stays on your phone.
 
 - **Everything you type.** Suggestions, autocorrect and word learning all work on the phone, without the internet.
 - **Learned words**, such as names you use. You can see and delete them in **Settings → Text correction → Learned words**.
+- **Text shortcuts** you save.
 - **Recently used emoji.**
 - **Your settings and themes**, including any background picture you choose.
 

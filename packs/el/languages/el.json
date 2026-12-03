@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "el",
+  "name": "Greek",
+  "nativeName": "Ελληνικά",
+  "locale": "el",
+  "layout": "el_standard"
+}

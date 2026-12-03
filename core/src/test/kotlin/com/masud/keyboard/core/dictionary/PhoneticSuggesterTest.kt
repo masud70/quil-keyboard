@@ -10,12 +10,12 @@ import kotlin.test.assertTrue
 /** The baseline Avro port (see [PhoneticSuggester]) still behaves like Avro. */
 class PhoneticSuggesterTest {
 
-    private val assetsDir = File(requireNotNull(System.getProperty("bundledAssetsDir")))
+    private val bangla = File(requireNotNull(System.getProperty("banglaPackDir")))
     private val portDir = File(requireNotNull(System.getProperty("avroPortDir")))
     private val dictDir = File(portDir, "dictionary/avro")
     private val index = DictionaryIndexLoader.load(File(dictDir, "index.json").readText(), "avro")
     private fun rules(id: String) = PhoneticConverter(
-        PhoneticRulesLoader.load((File(assetsDir, "phonetic/$id.json").takeIf(File::exists) ?: File(portDir, "phonetic/$id.json")).readText()),
+        PhoneticRulesLoader.load((File(bangla, "phonetic/$id.json").takeIf(File::exists) ?: File(portDir, "phonetic/$id.json")).readText()),
     )
     private val tableCache = HashMap<String, String?>()
     private val suggester = PhoneticSuggester(

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "uk",
+  "name": "Ukrainian",
+  "nativeName": "Українська",
+  "locale": "uk",
+  "layout": "uk_jcuken"
+}

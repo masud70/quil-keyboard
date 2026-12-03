@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "sl",
+  "name": "Slovenian",
+  "nativeName": "Slovenščina",
+  "locale": "sl",
+  "layout": "sl_qwertz"
+}

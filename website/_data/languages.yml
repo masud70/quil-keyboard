@@ -1,0 +1,578 @@
+# Written by tools/languages/keyboards.py from the language packs. Don't edit by hand.
+
+- id: en
+  name: "English"
+  native: "English"
+  typing: "Keyboard (QWERTY)"
+  region: "Global"
+  builtin: true
+- id: bn
+  name: "Bangla"
+  native: "বাংলা"
+  typing: "Phonetic, with English letters (Avro)"
+  region: "South Asia"
+  builtin: false
+- id: gu
+  name: "Gujarati"
+  native: "ગુજરાતી"
+  typing: "Phonetic, with English letters"
+  region: "South Asia"
+  builtin: false
+- id: hi
+  name: "Hindi"
+  native: "हिन्दी"
+  typing: "Phonetic, with English letters"
+  region: "South Asia"
+  builtin: false
+- id: kn
+  name: "Kannada"
+  native: "ಕನ್ನಡ"
+  typing: "Phonetic, with English letters"
+  region: "South Asia"
+  builtin: false
+- id: kok
+  name: "Konkani"
+  native: "कोंकणी"
+  typing: "Phonetic, with English letters"
+  region: "South Asia"
+  builtin: false
+- id: ml
+  name: "Malayalam"
+  native: "മലയാളം"
+  typing: "Phonetic, with English letters (Mozhi)"
+  region: "South Asia"
+  builtin: false
+- id: mr
+  name: "Marathi"
+  native: "मराठी"
+  typing: "Phonetic, with English letters"
+  region: "South Asia"
+  builtin: false
+- id: ne
+  name: "Nepali"
+  native: "नेपाली"
+  typing: "Phonetic, with English letters"
+  region: "South Asia"
+  builtin: false
+- id: or
+  name: "Odia"
+  native: "ଓଡ଼ିଆ"
+  typing: "Phonetic, with English letters"
+  region: "South Asia"
+  builtin: false
+- id: pa
+  name: "Punjabi"
+  native: "ਪੰਜਾਬੀ"
+  typing: "Phonetic, with English letters"
+  region: "South Asia"
+  builtin: false
+- id: ta
+  name: "Tamil"
+  native: "தமிழ்"
+  typing: "Phonetic, with English letters"
+  region: "South Asia"
+  builtin: false
+- id: te
+  name: "Telugu"
+  native: "తెలుగు"
+  typing: "Phonetic, with English letters"
+  region: "South Asia"
+  builtin: false
+- id: ur
+  name: "Urdu"
+  native: "اردو"
+  typing: "Keyboard (phonetic layout)"
+  region: "South Asia"
+  builtin: false
+- id: sq
+  name: "Albanian"
+  native: "Shqip"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: eu
+  name: "Basque"
+  native: "Euskara"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: be
+  name: "Belarusian"
+  native: "Беларуская"
+  typing: "Keyboard (ЙЦУКЕН)"
+  region: "Europe"
+  builtin: false
+- id: bs
+  name: "Bosnian"
+  native: "Bosanski"
+  typing: "Keyboard (QWERTZ)"
+  region: "Europe"
+  builtin: false
+- id: bg
+  name: "Bulgarian"
+  native: "Български"
+  typing: "Keyboard (phonetic layout)"
+  region: "Europe"
+  builtin: false
+- id: ca
+  name: "Catalan"
+  native: "Català"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: hr
+  name: "Croatian"
+  native: "Hrvatski"
+  typing: "Keyboard (QWERTZ)"
+  region: "Europe"
+  builtin: false
+- id: cs
+  name: "Czech"
+  native: "Čeština"
+  typing: "Keyboard (QWERTZ)"
+  region: "Europe"
+  builtin: false
+- id: da
+  name: "Danish"
+  native: "Dansk"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: nl
+  name: "Dutch"
+  native: "Nederlands"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: et
+  name: "Estonian"
+  native: "Eesti"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: fo
+  name: "Faroese"
+  native: "Føroyskt"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: fi
+  name: "Finnish"
+  native: "Suomi"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: fr
+  name: "French"
+  native: "Français"
+  typing: "Keyboard (AZERTY)"
+  region: "Europe"
+  builtin: false
+- id: gl
+  name: "Galician"
+  native: "Galego"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: de
+  name: "German"
+  native: "Deutsch"
+  typing: "Keyboard (QWERTZ)"
+  region: "Europe"
+  builtin: false
+- id: el
+  name: "Greek"
+  native: "Ελληνικά"
+  typing: "Keyboard"
+  region: "Europe"
+  builtin: false
+- id: hu
+  name: "Hungarian"
+  native: "Magyar"
+  typing: "Keyboard (QWERTZ)"
+  region: "Europe"
+  builtin: false
+- id: is
+  name: "Icelandic"
+  native: "Íslenska"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: ga
+  name: "Irish"
+  native: "Gaeilge"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: it
+  name: "Italian"
+  native: "Italiano"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: lv
+  name: "Latvian"
+  native: "Latviešu"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: lt
+  name: "Lithuanian"
+  native: "Lietuvių"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: lb
+  name: "Luxembourgish"
+  native: "Lëtzebuergesch"
+  typing: "Keyboard (QWERTZ)"
+  region: "Europe"
+  builtin: false
+- id: mk
+  name: "Macedonian"
+  native: "Македонски"
+  typing: "Keyboard"
+  region: "Europe"
+  builtin: false
+- id: mt
+  name: "Maltese"
+  native: "Malti"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: nb
+  name: "Norwegian"
+  native: "Norsk"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: pl
+  name: "Polish"
+  native: "Polski"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: pt
+  name: "Portuguese"
+  native: "Português"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: ro
+  name: "Romanian"
+  native: "Română"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: ru
+  name: "Russian"
+  native: "Русский"
+  typing: "Latin letters, turned into Cyrillic"
+  region: "Europe"
+  builtin: false
+- id: gd
+  name: "Scottish Gaelic"
+  native: "Gàidhlig"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: sr
+  name: "Serbian"
+  native: "Српски"
+  typing: "Keyboard"
+  region: "Europe"
+  builtin: false
+- id: sk
+  name: "Slovak"
+  native: "Slovenčina"
+  typing: "Keyboard (QWERTZ)"
+  region: "Europe"
+  builtin: false
+- id: sl
+  name: "Slovenian"
+  native: "Slovenščina"
+  typing: "Keyboard (QWERTZ)"
+  region: "Europe"
+  builtin: false
+- id: es
+  name: "Spanish"
+  native: "Español"
+  typing: "Keyboard (QWERTY with ñ)"
+  region: "Europe"
+  builtin: false
+- id: sv
+  name: "Swedish"
+  native: "Svenska"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: uk
+  name: "Ukrainian"
+  native: "Українська"
+  typing: "Keyboard (ЙЦУКЕН)"
+  region: "Europe"
+  builtin: false
+- id: cy
+  name: "Welsh"
+  native: "Cymraeg"
+  typing: "Keyboard (QWERTY)"
+  region: "Europe"
+  builtin: false
+- id: hy
+  name: "Armenian"
+  native: "Հայերեն"
+  typing: "Keyboard (phonetic layout)"
+  region: "Western Asia"
+  builtin: false
+- id: az
+  name: "Azerbaijani"
+  native: "Azərbaycanca"
+  typing: "Keyboard"
+  region: "Western Asia"
+  builtin: false
+- id: ka
+  name: "Georgian"
+  native: "ქართული"
+  typing: "Keyboard"
+  region: "Western Asia"
+  builtin: false
+- id: tr
+  name: "Turkish"
+  native: "Türkçe"
+  typing: "Keyboard (Turkish Q)"
+  region: "Western Asia"
+  builtin: false
+- id: kk
+  name: "Kazakh"
+  native: "Қазақша"
+  typing: "Keyboard (ЙЦУКЕН)"
+  region: "Central Asia"
+  builtin: false
+- id: ky
+  name: "Kyrgyz"
+  native: "Кыргызча"
+  typing: "Keyboard (ЙЦУКЕН)"
+  region: "Central Asia"
+  builtin: false
+- id: mn
+  name: "Mongolian"
+  native: "Монгол"
+  typing: "Keyboard"
+  region: "Central Asia"
+  builtin: false
+- id: tg
+  name: "Tajik"
+  native: "Тоҷикӣ"
+  typing: "Keyboard (ЙЦУКЕН)"
+  region: "Central Asia"
+  builtin: false
+- id: uz
+  name: "Uzbek"
+  native: "Oʻzbekcha"
+  typing: "Keyboard (QWERTY)"
+  region: "Central Asia"
+  builtin: false
+- id: ar
+  name: "Arabic"
+  native: "العربية"
+  typing: "Keyboard"
+  region: "Middle East"
+  builtin: false
+- id: he
+  name: "Hebrew"
+  native: "עברית"
+  typing: "Keyboard"
+  region: "Middle East"
+  builtin: false
+- id: ku
+  name: "Kurdish (Kurmanji)"
+  native: "Kurdî"
+  typing: "Keyboard (QWERTY)"
+  region: "Middle East"
+  builtin: false
+- id: fa
+  name: "Persian"
+  native: "فارسی"
+  typing: "Keyboard"
+  region: "Middle East"
+  builtin: false
+- id: af
+  name: "Afrikaans"
+  native: "Afrikaans"
+  typing: "Keyboard (QWERTY)"
+  region: "Africa"
+  builtin: false
+- id: ny
+  name: "Chichewa"
+  native: "Chichewa"
+  typing: "Keyboard (QWERTY)"
+  region: "Africa"
+  builtin: false
+- id: ha
+  name: "Hausa"
+  native: "Hausa"
+  typing: "Keyboard (QWERTY)"
+  region: "Africa"
+  builtin: false
+- id: ig
+  name: "Igbo"
+  native: "Igbo"
+  typing: "Keyboard (QWERTY)"
+  region: "Africa"
+  builtin: false
+- id: rw
+  name: "Kinyarwanda"
+  native: "Ikinyarwanda"
+  typing: "Keyboard (QWERTY)"
+  region: "Africa"
+  builtin: false
+- id: ln
+  name: "Lingala"
+  native: "Lingála"
+  typing: "Keyboard (QWERTY)"
+  region: "Africa"
+  builtin: false
+- id: lg
+  name: "Luganda"
+  native: "Luganda"
+  typing: "Keyboard (QWERTY)"
+  region: "Africa"
+  builtin: false
+- id: mg
+  name: "Malagasy"
+  native: "Malagasy"
+  typing: "Keyboard (QWERTY)"
+  region: "Africa"
+  builtin: false
+- id: om
+  name: "Oromo"
+  native: "Afaan Oromoo"
+  typing: "Keyboard (QWERTY)"
+  region: "Africa"
+  builtin: false
+- id: st
+  name: "Sesotho"
+  native: "Sesotho"
+  typing: "Keyboard (QWERTY)"
+  region: "Africa"
+  builtin: false
+- id: tn
+  name: "Setswana"
+  native: "Setswana"
+  typing: "Keyboard (QWERTY)"
+  region: "Africa"
+  builtin: false
+- id: sn
+  name: "Shona"
+  native: "chiShona"
+  typing: "Keyboard (QWERTY)"
+  region: "Africa"
+  builtin: false
+- id: so
+  name: "Somali"
+  native: "Soomaali"
+  typing: "Keyboard (QWERTY)"
+  region: "Africa"
+  builtin: false
+- id: sw
+  name: "Swahili"
+  native: "Kiswahili"
+  typing: "Keyboard (QWERTY)"
+  region: "Africa"
+  builtin: false
+- id: wo
+  name: "Wolof"
+  native: "Wolof"
+  typing: "Keyboard (QWERTY)"
+  region: "Africa"
+  builtin: false
+- id: xh
+  name: "Xhosa"
+  native: "isiXhosa"
+  typing: "Keyboard (QWERTY)"
+  region: "Africa"
+  builtin: false
+- id: yo
+  name: "Yoruba"
+  native: "Yorùbá"
+  typing: "Keyboard (QWERTY)"
+  region: "Africa"
+  builtin: false
+- id: zu
+  name: "Zulu"
+  native: "isiZulu"
+  typing: "Keyboard (QWERTY)"
+  region: "Africa"
+  builtin: false
+- id: ceb
+  name: "Cebuano"
+  native: "Cebuano"
+  typing: "Keyboard (QWERTY)"
+  region: "South-east Asia and the Pacific"
+  builtin: false
+- id: fil
+  name: "Filipino"
+  native: "Filipino"
+  typing: "Keyboard (QWERTY)"
+  region: "South-east Asia and the Pacific"
+  builtin: false
+- id: id
+  name: "Indonesian"
+  native: "Bahasa Indonesia"
+  typing: "Keyboard (QWERTY)"
+  region: "South-east Asia and the Pacific"
+  builtin: false
+- id: jv
+  name: "Javanese"
+  native: "Basa Jawa"
+  typing: "Keyboard (QWERTY)"
+  region: "South-east Asia and the Pacific"
+  builtin: false
+- id: ms
+  name: "Malay"
+  native: "Bahasa Melayu"
+  typing: "Keyboard (QWERTY)"
+  region: "South-east Asia and the Pacific"
+  builtin: false
+- id: mi
+  name: "Māori"
+  native: "Te Reo Māori"
+  typing: "Keyboard (QWERTY)"
+  region: "South-east Asia and the Pacific"
+  builtin: false
+- id: su
+  name: "Sundanese"
+  native: "Basa Sunda"
+  typing: "Keyboard (QWERTY)"
+  region: "South-east Asia and the Pacific"
+  builtin: false
+- id: gn
+  name: "Guarani"
+  native: "Avañeʼẽ"
+  typing: "Keyboard (QWERTY)"
+  region: "The Americas"
+  builtin: false
+- id: ht
+  name: "Haitian Creole"
+  native: "Kreyòl ayisyen"
+  typing: "Keyboard (QWERTY)"
+  region: "The Americas"
+  builtin: false
+- id: qu
+  name: "Quechua"
+  native: "Runasimi"
+  typing: "Keyboard (QWERTY)"
+  region: "The Americas"
+  builtin: false
+- id: eo
+  name: "Esperanto"
+  native: "Esperanto"
+  typing: "Keyboard (QWERTY)"
+  region: "Constructed and classical"
+  builtin: false
+- id: la
+  name: "Latin"
+  native: "Latina"
+  typing: "Keyboard (QWERTY)"
+  region: "Constructed and classical"
+  builtin: false

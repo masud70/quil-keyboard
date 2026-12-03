@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "ar",
+  "name": "Arabic",
+  "nativeName": "العربية",
+  "locale": "ar",
+  "layout": "ar_standard"
+}

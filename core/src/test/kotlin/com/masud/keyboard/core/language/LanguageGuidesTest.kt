@@ -46,7 +46,8 @@ class LanguageGuidesTest {
             val rulesFile = File(assets, "phonetic/$rules.json").takeIf(File::exists) ?: File(packs, "$id/phonetic/$rules.json")
             val converter = PhoneticConverter(PhoneticRulesLoader.load(rulesFile.readText()))
             val suggester = pack.suggestions?.let { s ->
-                val dir = File(suggest, s)
+                // A pack's own data (Bangla), or the app's.
+                val dir = File(packs, "$id/suggest/$s").takeIf(File::isDirectory) ?: File(suggest, s)
                 PhoneticWordSuggesterLoader.load({ File(dir, it).takeIf(File::exists)?.readText() }, KeyProximity.QWERTY, converter::convert)
             }
             for (table in tables(file.readLines())) {

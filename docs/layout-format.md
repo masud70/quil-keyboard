@@ -23,7 +23,7 @@ Every layout is loaded through `LayoutLoader.load`, which checks it in two steps
 | `numberRow` | no | Row of keys shown above the letters when the number row is on. Always shown in password fields. Text layouts only |
 
 The three kinds:
-- `text` needs a `letters` sheet. Every sheet needs backspace, enter and space keys, and `letters` also needs shift.
+- `text` needs a `letters` sheet. Every sheet needs backspace, enter and space keys, and `letters` also needs shift if any of its letters has a capital. Scripts without capitals (Arabic, Hebrew) leave shift out.
 - `numeric` needs a `main` sheet.
 - `phone` needs a `main` sheet.
 

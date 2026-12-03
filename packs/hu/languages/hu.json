@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "hu",
+  "name": "Hungarian",
+  "nativeName": "Magyar",
+  "locale": "hu",
+  "layout": "hu_qwertz"
+}

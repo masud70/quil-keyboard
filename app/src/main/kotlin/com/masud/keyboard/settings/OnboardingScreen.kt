@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
@@ -43,6 +44,8 @@ fun OnboardingScreen(
     onEnable: () -> Unit,
     onChooseDefault: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Opens the language list; English is built in, Bangla and the rest are downloads. */
+    onAddLanguages: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier
@@ -82,8 +85,22 @@ fun OnboardingScreen(
             }
         }
 
+        val tryStep = if (onAddLanguages != null) 4 else 3
+        if (onAddLanguages != null) {
+            StepCard(
+                number = 3,
+                title = R.string.step_languages_title,
+                body = R.string.step_languages_body,
+                // Optional and never finished: more languages can always be added from here.
+                done = false,
+                available = true,
+            ) {
+                OutlinedButton(onClick = onAddLanguages) { Text(stringResource(R.string.step_languages_action)) }
+            }
+        }
+
         StepCard(
-            number = 3,
+            number = tryStep,
             title = R.string.step_try_title,
             body = R.string.step_try_body,
             done = false,

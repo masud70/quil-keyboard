@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "ro",
+  "name": "Romanian",
+  "nativeName": "Română",
+  "locale": "ro",
+  "layout": "ro_qwerty"
+}

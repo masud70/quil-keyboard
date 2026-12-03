@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "be",
+  "name": "Belarusian",
+  "nativeName": "Беларуская",
+  "locale": "be",
+  "layout": "be_jcuken"
+}

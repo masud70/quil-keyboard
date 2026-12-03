@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "nl",
+  "name": "Dutch",
+  "nativeName": "Nederlands",
+  "locale": "nl",
+  "layout": "nl_qwerty"
+}

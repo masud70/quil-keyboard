@@ -26,5 +26,25 @@ object NumberRow {
         if (key.popup.none { it.isDigits() }) key else key.copy(popup = key.popup.filterNot { it.isDigits() })
     }
 
+    /**
+     * The rows of symbol sheet [sheetId] while the number row is shown, so it has as many rows
+     * as the letters: [numberRow] goes on top of a sheet that has no row of digits. A sheet that
+     * starts with digits (?123) keeps them and gets the first row of another symbol sheet (=\<)
+     * as well.
+     */
+    fun symbolSheetRows(layout: KeyboardLayout, sheetId: String, numberRow: List<KeyDef>): List<List<KeyDef>> {
+        val rows = layout.sheet(sheetId).rows
+        if (rows.isEmpty()) return rows
+        if (!rows.first().isDigitRow()) return listOf(numberRow) + rows
+        val extra = layout.sheets
+            .filterKeys { it != sheetId && it != KeyboardLayout.SHEET_LETTERS }
+            .values.mapNotNull { it.rows.firstOrNull() }
+            .firstOrNull { !it.isDigitRow() }
+            ?: return rows
+        return listOf(rows.first(), extra) + rows.drop(1)
+    }
+
+    private fun List<KeyDef>.isDigitRow() = isNotEmpty() && all { it.type == KeyType.CHAR && it.value?.isDigits() == true }
+
     private fun String.isDigits() = isNotEmpty() && all { it.isDigit() }
 }

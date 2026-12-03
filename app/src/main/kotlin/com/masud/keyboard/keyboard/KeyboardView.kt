@@ -49,6 +49,9 @@ class KeyboardView(context: Context) : View(context) {
         /** A long-press alternate was chosen. Phonetic input inserts these as they are. */
         fun onAlternateText(text: String) = onText(text)
 
+        /** Shift, Enter, a sheet key or the emoji key was held. */
+        fun onKeyLongPress(key: KeyDef) {}
+
         /** The space bar (or an old layout's globe key) was held: show the keyboard picker. */
         fun onKeyboardPickerRequested()
 
@@ -60,6 +63,12 @@ class KeyboardView(context: Context) : View(context) {
 
         /** A suggestion in the strip was tapped (FR-21). */
         fun onSuggestionPicked(index: Int) {}
+
+        /**
+         * A suggestion was held. Returns true when that did something; otherwise lifting the
+         * finger still picks the suggestion.
+         */
+        fun onSuggestionLongPressed(index: Int): Boolean = false
 
         /** An emoji was chosen in the emoji panel (FR-04). */
         fun onEmoji(text: String) {}
@@ -187,6 +196,13 @@ class KeyboardView(context: Context) : View(context) {
     private var press: Press? = null
 
     private val longPressRunnable = Runnable { press?.let(::onLongPress) }
+    private val suggestionLongPressRunnable = Runnable {
+        val index = pressedSuggestion
+        if (index >= 0 && listener?.onSuggestionLongPressed(index) == true) {
+            pressedSuggestion = -1
+            invalidate()
+        }
+    }
     private val repeatRunnable = object : Runnable {
         override fun run() {
             val p = press ?: return
@@ -226,9 +242,10 @@ class KeyboardView(context: Context) : View(context) {
      * Shows the suggestion strip with [items]; [primary] is the one Space would commit.
      * The strip stays shown (empty) while [visible], so the keyboard doesn't change height.
      */
-    fun setSuggestions(visible: Boolean, items: List<String>, primary: Int = -1) {
+    fun setSuggestions(visible: Boolean, items: List<String>, primary: Int = -1, fullWidth: Boolean = false) {
         val heightChanged = visible != stripVisible
         stripVisible = visible
+        stripFullWidth = fullWidth && items.size == 1
         suggestions = items
         primarySuggestion = primary
         pressedSuggestion = -1
@@ -275,12 +292,22 @@ class KeyboardView(context: Context) : View(context) {
         press?.let { finishPress(it, commit = false) }
         pressedControl = null
         pressedSuggestion = -1
+        removeCallbacks(suggestionLongPressRunnable)
     }
 
-    /** The strip cell under [x], or -1 when the strip is empty. */
+    /** One item across the whole strip, for an action such as "Save as shortcut". */
+    private var stripFullWidth = false
+
+    /**
+     * Suggestions always have at least [STRIP_SLOTS] cells, so the strip doesn't jump around;
+     * a full-width action has one.
+     */
+    private val stripSlots: Int get() = if (stripFullWidth) 1 else max(STRIP_SLOTS, suggestions.size)
+
+    /** The suggestion under [x], or -1 over an empty cell. */
     private fun suggestionAt(x: Float): Int {
-        if (suggestions.isEmpty()) return -1
-        return (x / (width.toFloat() / suggestions.size)).toInt().coerceIn(0, suggestions.lastIndex)
+        val i = (x / (width.toFloat() / stripSlots)).toInt().coerceIn(0, stripSlots - 1)
+        return if (i < suggestions.size) i else -1
     }
 
     private val oneHanded get() = style?.appearance?.oneHanded ?: OneHandedMode.OFF
@@ -366,6 +393,8 @@ class KeyboardView(context: Context) : View(context) {
                 val y = event.getY(i)
                 if (stripVisible && y < keysTop) {
                     pressedSuggestion = suggestionAt(x)
+                    removeCallbacks(suggestionLongPressRunnable)
+                    if (pressedSuggestion >= 0) postDelayed(suggestionLongPressRunnable, LONG_PRESS_MS)
                     invalidate()
                     return true
                 }
@@ -384,6 +413,7 @@ class KeyboardView(context: Context) : View(context) {
                 if (i >= 0) onPressMoved(p, event.getX(i), event.getY(i))
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                removeCallbacks(suggestionLongPressRunnable)
                 if (pressedSuggestion >= 0) {
                     val index = pressedSuggestion
                     pressedSuggestion = -1
@@ -438,8 +468,9 @@ class KeyboardView(context: Context) : View(context) {
         val hasLongPress = when (key.type) {
             // Space: holding it opens the keyboard picker (there is no globe key).
             KeyType.BACKSPACE, KeyType.LANGUAGE, KeyType.SPACE -> true
+            KeyType.SHIFT, KeyType.ENTER, KeyType.SHEET, KeyType.EMOJI -> true
             KeyType.CHAR -> key.popup.isNotEmpty()
-            else -> false
+            KeyType.SPACER -> false
         }
         if (hasLongPress) postDelayed(longPressRunnable, LONG_PRESS_MS)
     }
@@ -457,7 +488,11 @@ class KeyboardView(context: Context) : View(context) {
                 p.consumed = true
                 invalidate()
             }
-            else -> Unit
+            KeyType.SHIFT, KeyType.ENTER, KeyType.SHEET, KeyType.EMOJI -> {
+                p.consumed = true
+                listener?.onKeyLongPress(key)
+            }
+            KeyType.SPACER -> Unit
         }
     }
 
@@ -594,13 +629,19 @@ class KeyboardView(context: Context) : View(context) {
 
     /** Suggestions in equal cells; the primary one in the label colour, others as hints. */
     private fun drawStrip(canvas: Canvas, s: KeyboardStyle) {
-        if (suggestions.isEmpty()) return
+        if (stripHeight <= 0f) return
         val c = s.theme.colors
-        val cell = width.toFloat() / suggestions.size
+        val cell = width.toFloat() / stripSlots
         // Centred between the keyboard's top edge and the top of the first key row, so the space
         // above the words matches the space below them.
         val top = headroom
         val bottom = keysTop + edgePadding + keyGapY / 2
+        // The separators are drawn even when there is nothing to suggest.
+        fillPaint.color = c.hint.argb
+        val inset = (bottom - top) * 0.3f
+        for (i in 1 until stripSlots) {
+            canvas.drawRect(i * cell, top + inset, i * cell + dp(1f), bottom - inset, fillPaint)
+        }
         suggestions.forEachIndexed { i, text ->
             keyRect.set(i * cell, top, (i + 1) * cell, bottom)
             if (i == pressedSuggestion) {
@@ -608,11 +649,6 @@ class KeyboardView(context: Context) : View(context) {
                 fillPaint.color = c.keyPressed.argb
                 canvas.drawRoundRect(keyRect, cornerRadius, cornerRadius, fillPaint)
                 keyRect.set(i * cell, top, (i + 1) * cell, bottom)
-            }
-            if (i > 0) {
-                fillPaint.color = c.hint.argb
-                val inset = (bottom - top) * 0.3f
-                canvas.drawRect(keyRect.left, top + inset, keyRect.left + dp(1f), bottom - inset, fillPaint)
             }
             val shown = ellipsize(text, stripPaint, cell - dp(12f))
             drawCentered(canvas, shown, keyRect, stripPaint, (if (i == primarySuggestion) c.label else c.hint).argb)
@@ -764,6 +800,7 @@ class KeyboardView(context: Context) : View(context) {
         /** Height of the key preview, in rows. */
         const val PREVIEW_ROWS = 1.15f
         const val STRIP_HEIGHT_DP = 40f
+        const val STRIP_SLOTS = 3
         const val SPACE_SWIPE_DP = 36f
         const val ONE_HANDED_FRACTION = 0.84f
         const val LONG_PRESS_MS = 400L

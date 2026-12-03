@@ -6,8 +6,8 @@ import kotlin.test.assertEquals
 class LanguagesTest {
 
     @Test
-    fun `English and Bangla are enabled by default (FR-10)`() {
-        assertEquals(listOf("en", "bn"), KeyboardSettings().languages.enabled)
+    fun `English is enabled by default, other languages are downloaded (FR-10)`() {
+        assertEquals(listOf("en"), KeyboardSettings().languages.enabled)
         assertEquals("en", KeyboardSettings().languages.active)
     }
 
@@ -39,9 +39,18 @@ class LanguagesTest {
     fun `downloaded languages are turned on when installed and off when removed`() {
         val start = Languages(enabled = listOf("fr"), active = "fr")
         val added = Languages().packsChanged(revision = 5, enabledId = "fr")
-        assertEquals(listOf("en", "bn", "fr"), added.enabled)
+        assertEquals(listOf("en", "fr"), added.enabled)
         assertEquals(5L, added.packsRevision)
         val removed = start.packsChanged(revision = 6, removedId = "fr")
+        assertEquals(listOf("en"), removed.enabled)
+        assertEquals("en", removed.active)
+    }
+
+    @Test
+    fun `Bangla is removed like any other downloaded language`() {
+        val withBangla = Languages().packsChanged(revision = 1, enabledId = "bn")
+        assertEquals(listOf("en", "bn"), withBangla.enabled)
+        val removed = withBangla.copy(active = "bn").packsChanged(revision = 2, removedId = "bn")
         assertEquals(listOf("en"), removed.enabled)
         assertEquals("en", removed.active)
     }

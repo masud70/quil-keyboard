@@ -8,9 +8,10 @@ Language packs are published separately, to the `language-packs` release ([langu
 
 1. Raise `versionCode` (by 1) and `versionName` in [`app/build.gradle.kts`](../app/build.gradle.kts). Android only installs an update whose `versionCode` is higher than the installed one.
 2. Push to `main`.
-3. In the **Actions** tab, open **Release** and click **Run workflow**.
 
-The workflow runs every check, builds the APK, verifies its signature, and publishes `quil-keyboard-<version>.apk` with install steps and checksums in the release notes. It stops without publishing if that version is already released or the signing key is missing. You can edit the release notes on GitHub afterwards.
+That's all: the workflow runs whenever `app/build.gradle.kts` changes on `main`. If `versionName` is already released (the file changed for another reason), it stops straight away without building. It can also be started by hand: **Actions → Release → Run workflow**.
+
+The workflow runs every check, builds the APK, verifies its signature, and publishes `quil-keyboard-<version>.apk` with install steps and checksums in the release notes. If the checks fail or the signing key is missing, nothing is published; fix it and start the workflow by hand. You can edit the release notes on GitHub afterwards.
 
 ## The signing key
 
