@@ -28,8 +28,8 @@ android {
         applicationId = "com.masud.keyboard"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.2.1"
         // Where the downloadable language packs are listed (FR-12): `-PpackIndexUrl=https://...`
         // or `packIndexUrl=` in gradle.properties. Empty means this build offers no downloads.
         buildConfigField("String", "PACK_INDEX_URL", quoted(packIndexUrl))
