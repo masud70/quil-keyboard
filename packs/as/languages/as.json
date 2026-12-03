@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "as",
+  "name": "Assamese",
+  "nativeName": "অসমীয়া",
+  "locale": "as",
+  "layout": "as_phonetic",
+  "input": "phonetic",
+  "phoneticRules": "avro_as"
+}

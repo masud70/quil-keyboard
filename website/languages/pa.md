@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Punjabi (ਪੰਜਾਬੀ)
+title: Abc → Punjabi (ਪੰਜਾਬੀ)
 description: How to type Punjabi in Gurmukhi with Quil Keyboard, phonetically with English letters.
 ---
 
-# Punjabi (ਪੰਜਾਬੀ)
+# Abc <span class="arrow">→</span> Punjabi (ਪੰਜਾਬੀ)
 
 Punjabi is a free download: in the app, go to **Languages → More languages → Find languages**. You type it **phonetically** with English letters, and it turns into Gurmukhi as you type.
 

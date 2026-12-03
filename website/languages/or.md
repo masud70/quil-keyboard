@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Odia (ଓଡ଼ିଆ)
+title: Abc → Odia (ଓଡ଼ିଆ)
 description: How to type Odia with Quil Keyboard, phonetically with English letters.
 ---
 
-# Odia (ଓଡ଼ିଆ)
+# Abc <span class="arrow">→</span> Odia (ଓଡ଼ିଆ)
 
 Odia is a free download: in the app, go to **Languages → More languages → Find languages**. You type it **phonetically**: spell the word with English letters, and it turns into Odia as you type.
 

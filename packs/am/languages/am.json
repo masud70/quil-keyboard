@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "am",
+  "name": "Amharic",
+  "nativeName": "አማርኛ",
+  "locale": "am",
+  "layout": "am_phonetic",
+  "input": "phonetic",
+  "phoneticRules": "am_phonetic"
+}

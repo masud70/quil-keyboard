@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "bg_phonetic",
+  "name": "Bulgarian",
+  "nativeName": "Български",
+  "locale": "bg",
+  "layout": "bg_translit",
+  "input": "phonetic",
+  "phoneticRules": "bg_translit",
+  "autoCapitalize": true
+}

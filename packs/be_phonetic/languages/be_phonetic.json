@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "be_phonetic",
+  "name": "Belarusian",
+  "nativeName": "Беларуская",
+  "locale": "be",
+  "layout": "be_translit",
+  "input": "phonetic",
+  "phoneticRules": "be_translit",
+  "autoCapitalize": true
+}

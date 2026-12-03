@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "sa",
+  "name": "Sanskrit",
+  "nativeName": "संस्कृतम्",
+  "locale": "sa",
+  "layout": "sa_phonetic",
+  "input": "phonetic",
+  "phoneticRules": "sa_phonetic"
+}

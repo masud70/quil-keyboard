@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Kannada (ಕನ್ನಡ)
+title: Abc → Kannada (ಕನ್ನಡ)
 description: How to type Kannada with Quil Keyboard, phonetically with English letters.
 ---
 
-# Kannada (ಕನ್ನಡ)
+# Abc <span class="arrow">→</span> Kannada (ಕನ್ನಡ)
 
 Kannada is a free download: in the app, go to **Languages → More languages → Find languages**. You type it **phonetically** with English letters, and it turns into Kannada as you type.
 

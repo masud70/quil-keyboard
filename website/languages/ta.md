@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Tamil (தமிழ்)
+title: Abc → Tamil (தமிழ்)
 description: How to type Tamil with Quil Keyboard, phonetically with English letters.
 ---
 
-# Tamil (தமிழ்)
+# Abc <span class="arrow">→</span> Tamil (தமிழ்)
 
 Tamil is a free download: in the app, go to **Languages → More languages → Find languages**. You type it **phonetically** with English letters, and it turns into Tamil as you type.
 

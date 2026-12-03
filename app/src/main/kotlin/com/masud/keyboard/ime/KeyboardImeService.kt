@@ -30,6 +30,7 @@ import com.masud.keyboard.core.input.WordComposer
 import com.masud.keyboard.core.input.previousWord
 import com.masud.keyboard.core.language.BundledLanguages
 import com.masud.keyboard.core.language.InputMethod
+import com.masud.keyboard.core.language.spaceBarName
 import com.masud.keyboard.core.layout.KeyDef
 import com.masud.keyboard.core.layout.KeyType
 import com.masud.keyboard.core.layout.KeyboardLayout
@@ -442,7 +443,8 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
             // "word " from a tapped suggestion, then "." gives "word. ".
             if (autoSpace && text.length == 1 && text[0] in ".,!?;:" && ic.getTextBeforeCursor(1, 0) == " ") {
                 ic.deleteSurroundingText(1, 0)
-                ic.commitText("$text ", 1)
+                // In a web address the punctuation joins the word: google + . -> google.
+                ic.commitText(if (fieldInfo.type == FieldType.URL) text else "$text ", 1)
             } else {
                 ic.commitText(text, 1)
             }
@@ -546,7 +548,17 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
         }
     }
 
-    private val autocorrects: Boolean get() = settings?.suggestions?.autocorrect ?: true
+    /**
+     * Never in web-address fields, where a typed address must stay as typed; suggestions are
+     * still offered there.
+     */
+    private val autocorrects: Boolean get() = (settings?.suggestions?.autocorrect ?: true) && fieldInfo.type != FieldType.URL
+
+    /**
+     * Fields with word suggestions and shortcuts: ordinary text, and web addresses (a browser's
+     * address bar is also where people search). Nothing is learned in web-address fields.
+     */
+    private val suggestsWords: Boolean get() = fieldInfo.type == FieldType.TEXT || fieldInfo.type == FieldType.URL
 
     /** Suggestions on this thread, for Space pressed before the background lookup finished. */
     private fun suggestNow(typed: String): WordSuggester.Suggestions? {
@@ -908,7 +920,7 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
         val s = settings?.suggestions
         val wantsWords = s == null || s.show || s.autocorrect || s.nextWord || shortcuts.shortcuts.isNotEmpty()
         val newWordLanguage = language.takeIf {
-            wantsWords && pack.suggestions != null && composer == null && fieldInfo.type == FieldType.TEXT && mode.layoutId == pack.layout
+            wantsWords && pack.suggestions != null && composer == null && suggestsWords && mode.layoutId == pack.layout
         }
         if (newWordLanguage?.id != wordLanguage?.id) resetWords()
         wordLanguage = newWordLanguage
@@ -1031,8 +1043,8 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
             else -> emptyList()
         }
         val view = keyboardView ?: return
-        // The strip shows in ordinary text fields only, never for passwords or numbers.
-        val visible = fieldInfo.type == FieldType.TEXT && layout.kind == LayoutKind.TEXT
+        // The strip shows in text and web-address fields, never for passwords or numbers.
+        val visible = suggestsWords && layout.kind == LayoutKind.TEXT
         view.setSuggestions(
             visible,
             stripItems,
@@ -1082,7 +1094,7 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
             shiftState = if (sheetId == KeyboardLayout.SHEET_LETTERS) shift.state else ShiftState.OFF,
             enterAction = fieldInfo.enterAction,
             locale = Locale.forLanguageTag(layout.locale),
-            spaceLabel = fieldLanguage.pack.nativeName,
+            spaceLabel = fieldLanguage.pack.spaceBarName,
             spaceSwitchesLanguage = languages.enabled.size > 1 && fieldInfo.type == FieldType.TEXT,
         )
         updateStrip()

@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Marathi (मराठी)
+title: Abc → Marathi (मराठी)
 description: How to type Marathi with Quil Keyboard, phonetically with English letters.
 ---
 
-# Marathi (मराठी)
+# Abc <span class="arrow">→</span> Marathi (मराठी)
 
 Marathi is a free download: in the app, go to **Languages → More languages → Find languages**. You type it **phonetically**, like Hindi, and it turns into Devanagari as you type.
 

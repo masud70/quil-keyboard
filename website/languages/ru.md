@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Russian (Русский)
+title: Abc → Russian (Русский)
 description: How to type Russian with Quil Keyboard, with Latin letters (transliteration).
 ---
 
-# Russian (Русский)
+# Abc <span class="arrow">→</span> Russian (Русский)
 
 Russian is a free download: in the app, go to **Languages → More languages → Find languages**. You type it with **Latin letters**, and they turn into Cyrillic as you type. Sentences start with a capital automatically.
 

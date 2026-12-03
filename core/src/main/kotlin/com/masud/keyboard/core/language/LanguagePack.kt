@@ -96,6 +96,17 @@ object LanguagePackLoader {
 }
 
 /**
+ * How a phonetic language is named: "Abc → Serbian", typed with English letters (Abc) and
+ * turned into the language. A language can come both ways, as separate packs (Serbian with
+ * Cyrillic keys, and Abc → Serbian), so the name tells them apart on the space bar and in lists.
+ */
+fun phoneticName(name: String): String = "Abc → $name"
+
+/** The name on the space bar: the native name, as "Abc → Српски" for phonetic input. */
+val LanguagePack.spaceBarName: String
+    get() = if (input == InputMethod.PHONETIC) phoneticName(nativeName) else nativeName
+
+/**
  * IDs of the packs bundled in `assets/languages/` (FR-10, FR-12). Only English is built in;
  * every other language, Bangla included, is a download that can be removed.
  */

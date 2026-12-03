@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "kk_phonetic",
+  "name": "Kazakh",
+  "nativeName": "Қазақша",
+  "locale": "kk",
+  "layout": "kk_translit",
+  "input": "phonetic",
+  "phoneticRules": "kk_translit",
+  "autoCapitalize": true
+}

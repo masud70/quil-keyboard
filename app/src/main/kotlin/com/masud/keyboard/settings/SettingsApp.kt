@@ -47,6 +47,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.masud.keyboard.R
+import com.masud.keyboard.core.language.spaceBarName
 import com.masud.keyboard.core.settings.KeyboardSettings
 import com.masud.keyboard.data.SettingsStore
 import com.masud.keyboard.data.Themes
@@ -145,7 +146,7 @@ private fun HomeScreen(status: SetupStatus, settings: SettingsHandle?, navigate:
         }
         NavItem(R.string.home_languages, settings?.value?.languages?.enabled?.let { ids ->
             val packs = com.masud.keyboard.data.LanguagePacks.all(context)
-            ids.mapNotNull { id -> packs.firstOrNull { it.id == id }?.pack?.nativeName }.joinToString()
+            ids.mapNotNull { id -> packs.firstOrNull { it.id == id }?.pack?.spaceBarName }.joinToString()
         }) { navigate(Route.Languages) }
         NavItem(R.string.home_suggestions, settings?.value?.suggestions?.let { s ->
             listOfNotNull(
@@ -189,7 +190,7 @@ private fun NavItem(@StringRes title: Int, subtitle: String?, onClick: () -> Uni
         Column(Modifier.weight(1f)) {
             Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
             subtitle?.let {
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(arrowLabel(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
@@ -263,7 +264,7 @@ fun SwitchRow(@StringRes title: Int, checked: Boolean, subtitle: String? = null,
         Column(Modifier.weight(1f)) {
             Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
             subtitle?.let {
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(arrowLabel(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Spacer(Modifier.width(16.dp))

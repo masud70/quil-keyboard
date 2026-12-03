@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "ti",
+  "name": "Tigrinya",
+  "nativeName": "ትግርኛ",
+  "locale": "ti",
+  "layout": "ti_phonetic",
+  "input": "phonetic",
+  "phoneticRules": "ti_phonetic"
+}

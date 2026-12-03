@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "ky_phonetic",
+  "name": "Kyrgyz",
+  "nativeName": "Кыргызча",
+  "locale": "ky",
+  "layout": "ky_translit",
+  "input": "phonetic",
+  "phoneticRules": "ky_translit",
+  "autoCapitalize": true
+}

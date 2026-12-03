@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Bangla (বাংলা)
+title: Abc → Bangla (বাংলা)
 description: How to type Bangla with Quil Keyboard, phonetically with English letters, the Avro way.
 ---
 
-# Bangla (বাংলা)
+# Abc <span class="arrow">→</span> Bangla (বাংলা)
 
 Bangla is a free download of 1.4 MB, with over 100,000 words for suggestions: in the app, go to **Languages → More languages → Find languages**, or tap **Choose languages** while setting up. You type it **phonetically**: spell the word with English letters, and it turns into Bangla as you type. The rules are the same as **Avro Phonetic**, so if you know Avro, you already know Quil.
 

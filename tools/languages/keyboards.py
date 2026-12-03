@@ -208,6 +208,22 @@ OTHERS = {
     "fr": ("Keyboard (AZERTY)", "Europe"),
     "de": ("Keyboard (QWERTZ)", "Europe"),
     "es": ("Keyboard (QWERTY with ñ)", "Europe"),
+    # Written by tools/phonetic/translit.py.
+    "sr_phonetic": ("Phonetic, with English letters", "Europe"),
+    "mk_phonetic": ("Phonetic, with English letters", "Europe"),
+    "bg_phonetic": ("Phonetic, with English letters", "Europe"),
+    "uk_phonetic": ("Phonetic, with English letters", "Europe"),
+    "be_phonetic": ("Phonetic, with English letters", "Europe"),
+    "kk_phonetic": ("Phonetic, with English letters", "Central Asia"),
+    "ky_phonetic": ("Phonetic, with English letters", "Central Asia"),
+    "tg_phonetic": ("Phonetic, with English letters", "Central Asia"),
+    "mn_phonetic": ("Phonetic, with English letters", "Central Asia"),
+    "ka_phonetic": ("Phonetic, with English letters", "Western Asia"),
+    # Written by tools/phonetic/ethiopic.py, indic.py and assamese.py.
+    "am": ("Phonetic, with English letters", "Africa"),
+    "ti": ("Phonetic, with English letters", "Africa"),
+    "sa": ("Phonetic, with English letters", "South Asia"),
+    "as": ("Phonetic, with English letters (Avro)", "South Asia"),
 }
 BUNDLED = {"en"}
 REGIONS = ["Global", "South Asia", "Europe", "Western Asia", "Central Asia", "Middle East", "Africa",
@@ -392,6 +408,8 @@ def guide(spec, cased):
         out += [spec["notes"], ""]
     if not cased:
         out += [f"{name} has no capital letters, so the keyboard has no shift key.", ""]
+    if os.path.exists(f"packs/{spec['id']}_phonetic"):
+        out += [f"To type {name} with English letters instead, there is also [Abc <span class='arrow'>→</span> {name}]({spec['id']}_phonetic.html), a separate download. You can have both.", ""]
     out += [f"Word suggestions are not available for {name} yet.", ""]
     path = f"website/languages/{spec['id']}.md"
     with open(path, "w", encoding="utf-8") as f:
@@ -421,16 +439,17 @@ def language_list(generated):
             typing, region = OTHERS[lid]
         entries.append({
             "id": lid, "name": pack["name"], "native": pack["nativeName"], "typing": typing,
-            "region": region, "builtin": lid in BUNDLED,
+            "region": region, "builtin": lid in BUNDLED, "phonetic": pack.get("input") == "phonetic",
         })
     assert all(e["region"] in REGIONS for e in entries)
-    entries.sort(key=lambda e: (REGIONS.index(e["region"]), e["name"]))
+    entries.sort(key=lambda e: (REGIONS.index(e["region"]), e["name"], e["phonetic"]))
     lines = ["# Written by tools/languages/keyboards.py from the language packs. Don't edit by hand.", ""]
     for e in entries:
         lines.append(f"- id: {e['id']}")
         for k in ("name", "native", "typing", "region"):
             lines.append(f"  {k}: {json.dumps(e[k], ensure_ascii=False)}")
         lines.append(f"  builtin: {'true' if e['builtin'] else 'false'}")
+        lines.append(f"  phonetic: {'true' if e['phonetic'] else 'false'}")
     os.makedirs("website/_data", exist_ok=True)
     with open("website/_data/languages.yml", "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
@@ -450,7 +469,7 @@ def main():
         guide(spec, cased)
         generated[spec["id"]] = spec
     entries = language_list(generated)
-    print(f"Wrote {len(LANGUAGES)} keyboard packs; {len(entries)} languages in all")
+    print(f"Wrote {len(LANGUAGES)} keyboard packs; {len(entries)} packs in the list, {len({e['name'] for e in entries})} languages")
 
 
 main()

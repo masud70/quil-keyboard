@@ -23,4 +23,6 @@ Macedonian is a free download: in the app, go to **Languages → More languages 
 Hold the full-stop key for more punctuation, including „ “.
 Every letter key also has a symbol on a long press, shown in its corner.
 
+To type Macedonian with English letters instead, there is also [Abc <span class='arrow'>→</span> Macedonian](mk_phonetic.html), a separate download. You can have both.
+
 Word suggestions are not available for Macedonian yet.

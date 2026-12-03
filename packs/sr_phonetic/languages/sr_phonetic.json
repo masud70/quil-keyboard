@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "sr_phonetic",
+  "name": "Serbian",
+  "nativeName": "Српски",
+  "locale": "sr",
+  "layout": "sr_translit",
+  "input": "phonetic",
+  "phoneticRules": "sr_translit",
+  "alternativeRules": [
+    "sr_translit_strict"
+  ],
+  "autoCapitalize": true
+}

@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Nepali (नेपाली)
+title: Abc → Nepali (नेपाली)
 description: How to type Nepali with Quil Keyboard, phonetically with English letters.
 ---
 
-# Nepali (नेपाली)
+# Abc <span class="arrow">→</span> Nepali (नेपाली)
 
 Nepali is a free download: in the app, go to **Languages → More languages → Find languages**. You type it **phonetically**: spell the word with English letters, and it turns into Devanagari as you type.
 

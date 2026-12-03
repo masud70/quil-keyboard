@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "ka_phonetic",
+  "name": "Georgian",
+  "nativeName": "ქართული",
+  "locale": "ka",
+  "layout": "ka_translit",
+  "input": "phonetic",
+  "phoneticRules": "ka_translit",
+  "autoCapitalize": false
+}

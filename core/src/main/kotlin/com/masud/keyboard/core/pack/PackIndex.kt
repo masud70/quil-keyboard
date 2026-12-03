@@ -38,7 +38,11 @@ data class PackEntry(
     val sha256: String,
     /** SPDX ID of the pack's licence (NFR-50). */
     val licence: String,
-)
+    /** `phonetic` or `direct`, as in the pack's language file, so lists can mark phonetic packs. */
+    val input: String = "direct",
+) {
+    val isPhonetic: Boolean get() = input == "phonetic"
+}
 
 class PackException(message: String, cause: Throwable? = null) : Exception(message, cause)
 

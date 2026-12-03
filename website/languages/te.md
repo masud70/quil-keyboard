@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Telugu (తెలుగు)
+title: Abc → Telugu (తెలుగు)
 description: How to type Telugu with Quil Keyboard, phonetically with English letters.
 ---
 
-# Telugu (తెలుగు)
+# Abc <span class="arrow">→</span> Telugu (తెలుగు)
 
 Telugu is a free download: in the app, go to **Languages → More languages → Find languages**. You type it **phonetically** with English letters, and it turns into Telugu as you type.
 

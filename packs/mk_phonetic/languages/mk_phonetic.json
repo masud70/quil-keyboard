@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "mk_phonetic",
+  "name": "Macedonian",
+  "nativeName": "Македонски",
+  "locale": "mk",
+  "layout": "mk_translit",
+  "input": "phonetic",
+  "phoneticRules": "mk_translit",
+  "autoCapitalize": true
+}

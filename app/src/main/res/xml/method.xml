@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One subtype for every language: the keyboard switches languages itself (space bar), so
+     Android shows "Multilingual typing" under its name instead of a single language. No locale,
+     so it is not tied to English; ASCII-capable, so Android keeps it for passwords. -->
 <input-method xmlns:android="http://schemas.android.com/apk/res/android"
     android:settingsActivity="com.masud.keyboard.settings.MainActivity"
     android:supportsSwitchingToNextInputMethod="true">
 
     <subtype
-        android:imeSubtypeLocale="en_US"
+        android:imeSubtypeLocale=""
         android:imeSubtypeMode="keyboard"
-        android:label="@string/subtype_english"
-        android:languageTag="en-US" />
+        android:label="@string/subtype_multilingual"
+        android:isAsciiCapable="true" />
 </input-method>

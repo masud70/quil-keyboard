@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Hindi (हिन्दी)
+title: Abc → Hindi (हिन्दी)
 description: How to type Hindi with Quil Keyboard, phonetically with English letters.
 ---
 
-# Hindi (हिन्दी)
+# Abc <span class="arrow">→</span> Hindi (हिन्दी)
 
 Hindi is a free download: in the app, go to **Languages → More languages → Find languages**. You type it **phonetically**: spell the word with English letters, and it turns into Devanagari as you type.
 

@@ -24,10 +24,10 @@ DEVANAGARI_VIRAMA = "्"
 ZWNJ = "‌"
 
 # Languages whose rules turn `.` into the danda (।); their full-stop key shows it.
-DANDA = {"hi", "pa", "ne", "or"}
+DANDA = {"hi", "pa", "ne", "or", "sa"}
 
 SCRIPTS = {
-    "hi": 0, "mr": 0, "ne": 0, "kok": 0, "pa": 0x100, "gu": 0x180, "or": 0x200,
+    "hi": 0, "mr": 0, "ne": 0, "kok": 0, "sa": 0, "pa": 0x100, "gu": 0x180, "or": 0x200,
     "ta": 0x280, "te": 0x300, "kn": 0x380, "ml": 0x400,
 }
 SCRIPT_NAMES = {
@@ -348,12 +348,27 @@ def odia(join_all):
     return north("or", ODIA_CONSONANTS, NORTH_VOWELS, join_all, True, True, long_finals=())
 
 
+def sanskrit():
+    """Devanagari with the virama a consonant needs when no vowel follows it, as in the south
+    Indian rules (jagat -> जगत्), Hindi's vowels, the visarga, ॐ, and the danda and double danda."""
+    consonants = {k: v for k, v in SOUTH_CONSONANTS.items() if k not in ("z", "q", "f")}
+    out = south("sa", consonants, NORTH_VOWELS, DEVANAGARI_VIRAMA, "ं")
+    out += [
+        {"find": "H", "replace": "ः"},
+        {"find": "OM", "replace": "ॐ"},
+        {"find": "..", "replace": "॥"},
+        {"find": ".", "replace": "।"},
+    ]
+    return out
+
+
 LANGUAGES = [
     # id, English name, native name
     ("hi", "Hindi", "हिन्दी"),
     ("mr", "Marathi", "मराठी"),
     ("ne", "Nepali", "नेपाली"),
     ("kok", "Konkani", "कोंकणी"),
+    ("sa", "Sanskrit", "संस्कृतम्"),
     ("or", "Odia", "ଓଡ଼ିଆ"),
     ("gu", "Gujarati", "ગુજરાતી"),
     ("pa", "Punjabi", "ਪੰਜਾਬੀ"),
@@ -376,6 +391,8 @@ def rule_sets(lang):
             ("ne_phonetic", "Nepali phonetic", north("ne", HINDI_CONSONANTS, NORTH_VOWELS, True, True, True, long_finals=("i",))),
             ("ne_phonetic_open", "Nepali phonetic, consonants apart", north("ne", HINDI_CONSONANTS, NORTH_VOWELS, False, True, True, long_finals=("i",))),
         ]
+    if lang == "sa":
+        return [("sa_phonetic", "Sanskrit phonetic", sanskrit())]
     if lang == "or":
         return [
             ("or_phonetic", "Odia phonetic", odia(True)),

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "mn_phonetic",
+  "name": "Mongolian",
+  "nativeName": "Монгол",
+  "locale": "mn",
+  "layout": "mn_translit",
+  "input": "phonetic",
+  "phoneticRules": "mn_translit",
+  "autoCapitalize": true
+}

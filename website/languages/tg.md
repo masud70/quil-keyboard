@@ -37,4 +37,6 @@ Hold a key to see more letters, then slide to one and release.
 Hold the full-stop key for more punctuation, including « ».
 Every letter key also has a symbol on a long press, shown in its corner.
 
+To type Tajik with English letters instead, there is also [Abc <span class='arrow'>→</span> Tajik](tg_phonetic.html), a separate download. You can have both.
+
 Word suggestions are not available for Tajik yet.

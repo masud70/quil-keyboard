@@ -81,6 +81,7 @@ abstract class BuildLanguagePacks @Inject constructor(private val exec: ExecOper
                 "id" to id,
                 "name" to language["name"],
                 "nativeName" to language["nativeName"],
+                "input" to (language["input"] ?: "direct"),
                 "version" to version,
                 "url" to baseUrl.get() + archive.name,
                 "size" to archive.length(),

@@ -701,7 +701,7 @@ class KeyboardView(context: Context) : View(context) {
                 }
             }
             KeyType.SPACE -> {
-                drawCentered(canvas, spaceLabel, keyRect, smallLabelPaint, c.hint.argb)
+                drawWithArrow(canvas, spaceLabel, keyRect, smallLabelPaint, c.hint.argb)
                 if (spaceSwitchesLanguage) {
                     // Slide left or right to switch language (FR-13).
                     val inset = dp(14f)
@@ -781,6 +781,31 @@ class KeyboardView(context: Context) : View(context) {
         val y = r.centerY() - (paint.descent() + paint.ascent()) / 2
         canvas.drawText(text, x, y, paint)
     }
+
+    /**
+     * Like [drawCentered], with an arrow in [text] ("Abc → Српски") raised to the middle of the
+     * capitals instead of sitting low on the math axis.
+     */
+    private fun drawWithArrow(canvas: Canvas, text: String, r: RectF, paint: Paint, color: Int) {
+        val at = text.indexOf(ArrowText.ARROW)
+        if (at < 0) return drawCentered(canvas, text, r, paint, color)
+        val parts = listOf(text.substring(0, at), ArrowText.ARROW.toString(), text.substring(at + 1))
+        val widths = parts.map(paint::measureText)
+        val y = r.centerY() - (paint.descent() + paint.ascent()) / 2
+        val lift = arrowLift.getOrPut(paint.typeface) { ArrowText.lift(paint.typeface) } * paint.textSize
+        paint.color = color
+        val align = paint.textAlign
+        paint.textAlign = Paint.Align.LEFT
+        var x = r.centerX() - widths.sum() / 2
+        parts.forEachIndexed { i, part ->
+            canvas.drawText(part, x, if (i == 1) y - lift else y, paint)
+            x += widths[i]
+        }
+        paint.textAlign = align
+    }
+
+    /** [ArrowText.lift] per typeface, measured once. */
+    private val arrowLift = HashMap<android.graphics.Typeface?, Float>()
 
     private fun enterLabel(action: EnterAction): String = context.getString(
         when (action) {

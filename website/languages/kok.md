@@ -1,10 +1,10 @@
 ---
 layout: default
-title: Konkani (कोंकणी)
+title: Abc → Konkani (कोंकणी)
 description: How to type Konkani in Devanagari with Quil Keyboard, phonetically with English letters.
 ---
 
-# Konkani (कोंकणी)
+# Abc <span class="arrow">→</span> Konkani (कोंकणी)
 
 Konkani is a free download: in the app, go to **Languages → More languages → Find languages**. You type it **phonetically** in Devanagari, the same way as [Marathi](mr.html).
 

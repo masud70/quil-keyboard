@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "uk_phonetic",
+  "name": "Ukrainian",
+  "nativeName": "Українська",
+  "locale": "uk",
+  "layout": "uk_translit",
+  "input": "phonetic",
+  "phoneticRules": "uk_translit",
+  "autoCapitalize": true
+}

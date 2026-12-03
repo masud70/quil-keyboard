@@ -31,6 +31,7 @@ Open **Quil Keyboard** from your app list. The setup screen walks you through fo
 - When the keyboard opens and after each word, the bar suggests your **next word**.
 - **Space** corrects an obviously misspelled word (`teh` → the). If you meant what you typed, press **Backspace** once straight away to undo the correction.
 - New words you type, such as names, are **learned** after you use them twice. Undoing a correction learns the word straight away.
+- **In web-address fields**, such as a browser's address bar, suggestions and shortcuts work too, but autocorrect stays off so an address is never changed, and nothing is learned there.
 
 ## Languages
 

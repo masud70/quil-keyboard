@@ -81,10 +81,13 @@ fun LanguagesScreen(settings: SettingsHandle, onBack: () -> Unit) {
                     .padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(if (pack.nativeName == pack.name) pack.name else "${pack.nativeName} · ${pack.name}", style = MaterialTheme.typography.bodyLarge)
-                    val kind = stringResource(
-                        if (pack.input == InputMethod.PHONETIC) R.string.languages_phonetic else R.string.languages_direct,
-                    )
+                    val phonetic = pack.input == InputMethod.PHONETIC
+                    Text(arrowLabel(languageTitle(pack.name, pack.nativeName, phonetic)), style = MaterialTheme.typography.bodyLarge)
+                    val kind = if (phonetic) {
+                        stringResource(R.string.languages_phonetic, pack.nativeName)
+                    } else {
+                        stringResource(R.string.languages_direct)
+                    }
                     Text(
                         language.download?.let { stringResource(R.string.languages_downloaded, kind, it.version) } ?: kind,
                         style = MaterialTheme.typography.bodyMedium,
@@ -224,7 +227,7 @@ private fun MoreLanguages(installed: List<Language>, onInstalled: suspend (PackE
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text(if (entry.nativeName == entry.name) entry.name else "${entry.name} · ${entry.nativeName}", style = MaterialTheme.typography.bodyLarge)
+                        Text(arrowLabel(languageTitle(entry.name, entry.nativeName, entry.isPhonetic)), style = MaterialTheme.typography.bodyLarge)
                         Text(
                             stringResource(R.string.languages_size, Formatter.formatShortFileSize(context, entry.size), entry.licence),
                             style = MaterialTheme.typography.bodyMedium,
@@ -276,3 +279,14 @@ private fun MoreLanguages(installed: List<Language>, onInstalled: suspend (PackE
 
 /** The download list gets a search box once it is longer than this. */
 private const val SEARCH_FROM = 8
+
+/**
+ * How a language is named in the lists: "Serbian · Српски" for a keyboard, and "Abc → Serbian"
+ * for the version typed with English letters, so the two can't be confused.
+ */
+@Composable
+private fun languageTitle(name: String, nativeName: String, phonetic: Boolean): String = when {
+    phonetic -> stringResource(R.string.languages_phonetic_title, name)
+    nativeName == name -> name
+    else -> "$name · $nativeName"
+}

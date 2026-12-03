@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Quil Keyboard</string>
     <string name="ime_name">Quil Keyboard</string>
-    <string name="subtype_english">English</string>
+    <string name="subtype_multilingual">Multilingual typing</string>
 
     <!-- Enter key labels (FR-01) -->
     <string name="enter_done">Done</string>
@@ -85,7 +85,8 @@
     <string name="suggestions_learned_clear_title">Delete all learned words for this language?</string>
     <string name="suggestions_privacy">Suggestions are worked out on this phone, and learned words stay on it. Nothing you type is sent anywhere.</string>
     <string name="languages_switch_hint">Switch between enabled languages by sliding sideways on the space bar.</string>
-    <string name="languages_phonetic">Phonetic: type it with English letters</string>
+    <string name="languages_phonetic">%1$s · type it with English letters</string>
+    <string name="languages_phonetic_title">Abc → %1$s</string>
     <string name="languages_direct">Standard keyboard</string>
     <string name="languages_downloaded">%1$s · downloaded, version %2$d</string>
     <string name="languages_remove">Remove</string>
