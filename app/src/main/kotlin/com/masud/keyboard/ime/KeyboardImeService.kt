@@ -1096,6 +1096,7 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
             locale = Locale.forLanguageTag(layout.locale),
             spaceLabel = fieldLanguage.pack.spaceBarName,
             spaceSwitchesLanguage = languages.enabled.size > 1 && fieldInfo.type == FieldType.TEXT,
+            numberPad = layout.kind == LayoutKind.NUMERIC || layout.kind == LayoutKind.PHONE,
         )
         updateStrip()
     }

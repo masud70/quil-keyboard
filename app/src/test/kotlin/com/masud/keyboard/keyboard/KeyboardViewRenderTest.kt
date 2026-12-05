@@ -312,4 +312,23 @@ class KeyboardViewRenderTest {
         )
         assertFalse(plain.sameAs(draw(view)), "the slide marks were not drawn")
     }
+
+    @Test
+    fun `the number and phone pads are taller, with bold labels, and the letters are not`() {
+        val rows = layout.sheet(KeyboardLayout.SHEET_LETTERS).rows
+        val view = createView(light, Appearance(), null)
+        fun show(numberPad: Boolean): Bitmap {
+            view.setKeyboard(rows, ShiftState.OFF, EnterAction.NEWLINE, Locale.ENGLISH, layout.name, numberPad = numberPad)
+            view.measure(
+                View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            )
+            view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+            return draw(view)
+        }
+        val letters = show(numberPad = false)
+        val pad = show(numberPad = true)
+        assertTrue(pad.height > letters.height, "the pad is not taller: ${pad.height} vs ${letters.height}")
+        assertEquals(letters.height, show(numberPad = false).height, "the letters did not go back to their own height")
+    }
 }

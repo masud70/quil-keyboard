@@ -43,7 +43,7 @@ body {
 a { color: var(--indigo); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 @media (prefers-color-scheme: dark) { a { color: #aab0ff; } }
 
-img { max-width: 100%; height: auto; }
+img, video { max-width: 100%; height: auto; }
 
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 

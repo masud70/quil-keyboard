@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.Typeface
 import android.os.Trace
 import android.util.TypedValue
 import android.view.MotionEvent
@@ -146,7 +147,16 @@ class KeyboardView(context: Context) : View(context) {
     private fun sp(v: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v, resources.displayMetrics)
 
     private val edgePadding = dp(4f)
+    /** Row height from the appearance settings; the number pad's rows are taller than this. */
+    private var baseRowHeight = dp(BASE_ROW_HEIGHT_DP)
     private var rowHeight = dp(BASE_ROW_HEIGHT_DP)
+
+    /** The number or phone pad is showing (see [setKeyboard]). */
+    private var numberPad = false
+
+    /** Label sizes from the appearance settings; the number pad's labels are larger. */
+    private var baseLabelSize = 0f
+    private var baseSmallLabelSize = 0f
     private var keyGapX = dp(BASE_GAP_X_DP)
     private var keyGapY = dp(BASE_GAP_Y_DP)
     private var cornerRadius = dp(6f)
@@ -219,17 +229,19 @@ class KeyboardView(context: Context) : View(context) {
         style = newStyle
         val a = newStyle.appearance
         val t = newStyle.theme
-        rowHeight = dp(BASE_ROW_HEIGHT_DP) * a.heightPercent / 100f
+        baseRowHeight = dp(BASE_ROW_HEIGHT_DP) * a.heightPercent / 100f
+        rowHeight = baseRowHeight * if (numberPad) NUMBER_PAD_ROW_SCALE else 1f
         keyGapX = dp(BASE_GAP_X_DP) * a.keySpacingPercent / 100f
         keyGapY = dp(BASE_GAP_Y_DP) * a.keySpacingPercent / 100f
         cornerRadius = dp(t.cornerRadiusDp) * a.cornerPercent / 100f
         val labelScale = a.labelSizePercent / 100f
-        labelPaint.textSize = sp(22f) * labelScale
-        smallLabelPaint.textSize = sp(14f) * labelScale
+        baseLabelSize = sp(22f) * labelScale
+        baseSmallLabelSize = sp(14f) * labelScale
         previewPaint.textSize = sp(30f) * labelScale
         hintPaint.textSize = sp(10f) * labelScale
         stripPaint.textSize = sp(16f) * labelScale
         for (p in listOf(labelPaint, smallLabelPaint, previewPaint, hintPaint, stripPaint)) p.typeface = newStyle.typeface
+        applyNumberPadFont()
         borderPaint.strokeWidth = dp(t.keyBorderWidthDp)
         borderPaint.color = t.colors.keyBorder.argb
         updateStripHeight()
@@ -274,8 +286,17 @@ class KeyboardView(context: Context) : View(context) {
         spaceLabel: String,
         /** True when sliding on the space bar switches language; the bar then shows ‹ ›. */
         spaceSwitchesLanguage: Boolean = false,
+        /** The number or phone pad: taller rows and bold labels, easier to hit and read. */
+        numberPad: Boolean = false,
     ) {
-        val heightChanged = rows.size != this.rows.size
+        val padChanged = numberPad != this.numberPad
+        if (padChanged) {
+            this.numberPad = numberPad
+            rowHeight = baseRowHeight * if (numberPad) NUMBER_PAD_ROW_SCALE else 1f
+            applyNumberPadFont()
+            updateStripHeight()
+        }
+        val heightChanged = rows.size != this.rows.size || padChanged
         this.rows = rows
         this.shiftState = shiftState
         this.enterAction = enterAction
@@ -285,6 +306,20 @@ class KeyboardView(context: Context) : View(context) {
         layoutKeys()
         if (heightChanged) requestLayout()
         invalidate()
+    }
+
+    /**
+     * Larger, bold labels on the number and phone pads; the theme's font at its usual size
+     * everywhere else.
+     */
+    private fun applyNumberPadFont() {
+        val base = style?.typeface ?: Typeface.DEFAULT
+        val face = if (numberPad) Typeface.create(base, Typeface.BOLD) else base
+        val scale = if (numberPad) NUMBER_PAD_LABEL_SCALE else 1f
+        labelPaint.typeface = face
+        smallLabelPaint.typeface = face
+        labelPaint.textSize = baseLabelSize * scale
+        smallLabelPaint.textSize = baseSmallLabelSize * scale
     }
 
     /** Drops any key being held, e.g. when the keyboard is hidden. */
@@ -820,6 +855,12 @@ class KeyboardView(context: Context) : View(context) {
 
     private companion object {
         const val BASE_ROW_HEIGHT_DP = 56f
+
+        /** The number and phone pads' rows are this much taller than the letters' rows. */
+        const val NUMBER_PAD_ROW_SCALE = 1.2f
+
+        /** The number and phone pads' labels are this much larger than the letters' labels. */
+        const val NUMBER_PAD_LABEL_SCALE = 1.2f
         const val BASE_GAP_X_DP = 5f
         const val BASE_GAP_Y_DP = 4f
         /** Height of the key preview, in rows. */
