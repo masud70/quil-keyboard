@@ -27,17 +27,17 @@ Open **Quil Keyboard** from your app list. The setup screen walks you through fo
 
 ## Suggestions and autocorrect
 
-- The bar above the keys shows **three suggestions**. Tap one to use it.
+- The bar above the keys shows **three suggestions**: the best one in the middle, the next on the right, then the left. Tap one to use it.
 - When the keyboard opens and after each word, the bar suggests your **next word**.
-- **Space** corrects an obviously misspelled word (`teh` → the). If you meant what you typed, press **Backspace** once straight away to undo the correction.
+- **Space** keeps your word as you typed it. Turn on **autocorrect** in **Settings → Text correction** to have Space fix an obviously misspelled word (`teh` → the); press **Backspace** once straight away to undo a correction.
 - New words you type, such as names, are **learned** after you use them twice. Undoing a correction learns the word straight away.
-- **In web-address fields**, such as a browser's address bar, suggestions and shortcuts work too, but autocorrect stays off so an address is never changed, and nothing is learned there.
+- **In web-address fields**, such as a browser's address bar, you can type in any of your languages. Suggestions and shortcuts work too, but autocorrect stays off so an address is never changed, and nothing is learned there.
 
 ## Languages
 
 - English is built in. Turn languages on or off in **Settings → Languages**.
 - Bangla and every other language are free downloads: **Languages → More languages → Find languages**. The setup screen offers them too. A downloaded language can be removed again with **Remove**.
-- **Slide left or right on the space bar** to switch between your languages. The space bar shows the current one, with small ‹ › marks when there's another to switch to.
+- **Slide left or right on the space bar** to switch between your languages. The next language's name slides in under your finger; lift your finger to switch, or slide back to stay. The space bar shows the current one, with small ‹ › marks when there's another to switch to.
 - **Hold the space bar** to switch to a different keyboard app.
 
 Each language has its own typing guide: see [all languages]({{ '/languages.html' | relative_url }}).
@@ -102,11 +102,11 @@ Hold the space bar and choose another keyboard. You can also change it in your p
 
 ### Autocorrect changed a word I typed on purpose.
 
-Press **Backspace** once, straight after the change, to put your word back. The keyboard learns it and won't change it again. To turn autocorrect off, go to **Settings → Text correction**.
+Autocorrect is off unless you turned it on. Press **Backspace** once, straight after the change, to put your word back. The keyboard learns it and won't change it again. To turn autocorrect off, go to **Settings → Text correction**.
 
 ### In Bangla, I got a different word from what I expected.
 
-Press **Backspace** once straight after Space to get the exact Avro conversion, or tap the word you want in the suggestion bar. The keyboard remembers your choice. The [Bangla guide]({{ '/languages/bn.html' | relative_url }}) has more.
+Tap the word you want in the suggestion bar; the dictionary's best match is in the middle. With autocorrect on, Space uses that match, and **Backspace** once straight after Space gives the exact Avro conversion. The keyboard remembers your choice. The [Bangla guide]({{ '/languages/bn.html' | relative_url }}) has more.
 
 ### Some emoji are missing.
 

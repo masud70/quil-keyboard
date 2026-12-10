@@ -55,7 +55,7 @@
     <string name="suggestions_show">Suggestions</string>
     <string name="suggestions_show_summary">Show completions and corrections above the keys while you type English</string>
     <string name="suggestions_autocorrect">Autocorrect</string>
-    <string name="suggestions_autocorrect_summary">Space fixes a misspelled word. Press Backspace straight after to undo.</string>
+    <string name="suggestions_autocorrect_summary">Space replaces the word with the best suggestion: a misspelling with its fix, a phonetic word with its dictionary spelling. Press Backspace straight after to undo. When off, the word stays as you typed it; tap a suggestion to use it.</string>
     <string name="suggestions_next_word">Next-word suggestions</string>
     <string name="suggestions_next_word_summary">After a word, suggest the word that usually comes next</string>
     <string name="suggestions_learn">Learn new words</string>

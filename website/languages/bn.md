@@ -28,13 +28,15 @@ You don't have to spell like a dictionary. Quil Keyboard knows over 100,000 Bang
 
 ### The suggestion bar
 
-- While you type, the bar above the keys shows the best matches, including longer words that start with what you've typed. Tap one to use it.
-- The rightmost choice is always the English letters exactly as you typed them, for when you want English inside Bangla.
+- While you type, the bar above the keys shows the best matches, including longer words that start with what you've typed. The best is in the middle and the next on the right. Tap one to use it.
+- The leftmost choice is always the English letters exactly as you typed them, for when you want English inside Bangla.
 - After a word, the bar suggests the next word.
 
 ### Getting the exact Avro spelling
 
-Space uses the word Quil Keyboard thinks you meant. If you wanted the exact Avro conversion instead, press **Backspace** once straight after Space. The keyboard swaps the word, and remembers your choice for next time.
+The word you type stays the exact Avro conversion, and Space keeps it. The word Quil Keyboard thinks you meant is in the middle of the suggestion bar: tap it to use it.
+
+If you turn on **autocorrect** in **Settings → Text correction**, Space uses the word Quil Keyboard thinks you meant instead. To get the exact Avro conversion then, press **Backspace** once straight after Space. The keyboard swaps the word, and remembers your choice for next time.
 
 ## Letters
 

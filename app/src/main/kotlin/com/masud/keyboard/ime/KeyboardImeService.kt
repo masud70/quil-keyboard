@@ -337,6 +337,9 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
             updateStrip()
         }
         updateShortcutOffer(newSelStart, newSelEnd)
+        // Mid-word the capitals can't change, so skip asking the app (a blocking call) on
+        // every letter typed.
+        if (words.isComposing || composer?.isComposing == true) return
         val before = shift.state
         updateAutoCaps()
         if (shift.state != before) render()
@@ -377,6 +380,11 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
             return
         }
         val c = composer
+        if (c != null && !c.isComposing) {
+            // On the letters, a phonetic punctuation key types its conversion (`.` is `।`).
+            val shown = if (sheetId == KeyboardLayout.SHEET_LETTERS) c.convertAlone(text) else text
+            if (attachPunctuation(text, shown)) return
+        }
         if (c != null && sheetId != KeyboardLayout.SHEET_LETTERS && text == AVRO_CHANDRABINDU) {
             // `^` is Avro's chandrabindu; from the symbols page it joins the word (cha^d → চাঁদ),
             // then the letters come back for the rest of the word.
@@ -399,6 +407,7 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
     /** Phonetic: the letter joins the word, which is converted as a whole. */
     private fun typePhonetic(c: PhoneticComposer, text: String) {
         undo = null
+        autoSpace = false
         if (!c.isComposing) {
             phoneticContext = previousWord(currentInputConnection?.getTextBeforeCursor(CONTEXT_LENGTH, 0) ?: "")
             predictions = emptyList()
@@ -417,6 +426,7 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
             wordLanguage != null -> typeWithSuggestions(text)
             // ঁ on a long-press joins the phonetic word as Avro's `^`, so the word converts whole.
             c != null && text == CHANDRABINDU -> typePhonetic(c, AVRO_CHANDRABINDU)
+            c != null && !c.isComposing && attachPunctuation(text) -> Unit
             else -> commitLiteral(text)
         }
     }
@@ -441,7 +451,7 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
             commitWord(text)
         } else {
             // "word " from a tapped suggestion, then "." gives "word. ".
-            if (autoSpace && text.length == 1 && text[0] in ".,!?;:" && ic.getTextBeforeCursor(1, 0) == " ") {
+            if (autoSpace && text in ATTACHING_PUNCTUATION && ic.getTextBeforeCursor(1, 0)?.toString() == " ") {
                 ic.deleteSurroundingText(1, 0)
                 // In a web address the punctuation joins the word: google + . -> google.
                 ic.commitText(if (fieldInfo.type == FieldType.URL) text else "$text ", 1)
@@ -552,7 +562,7 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
      * Never in web-address fields, where a typed address must stay as typed; suggestions are
      * still offered there.
      */
-    private val autocorrects: Boolean get() = (settings?.suggestions?.autocorrect ?: true) && fieldInfo.type != FieldType.URL
+    private val autocorrects: Boolean get() = (settings?.suggestions?.autocorrect ?: false) && fieldInfo.type != FieldType.URL
 
     /**
      * Fields with word suggestions and shortcuts: ordinary text, and web addresses (a browser's
@@ -634,6 +644,7 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
     }
 
     private fun commitLiteral(text: String) {
+        autoSpace = false
         finishComposing()
         currentInputConnection?.commitText(text, 1) ?: return
         afterCharacter()
@@ -715,6 +726,7 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
             KeyType.ENTER -> {
                 finishComposing()
                 undo = null
+                autoSpace = false
                 predictions = emptyList()
                 sendKeyChar('\n')
                 updateStrip()
@@ -880,6 +892,7 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
         if (!c.isComposing) {
             // A predicted next word (FR-32).
             currentInputConnection?.commitText("$text ", 1)
+            autoSpace = true
             requestPredictions()
             updateStrip()
             return
@@ -891,16 +904,43 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
             ic.commitText(text, 1)
             ic.commitText(" ", 1)
         }
+        // As in English, punctuation typed next replaces this space.
+        autoSpace = true
         updateStrip()
+    }
+
+    /**
+     * After a tapped suggestion added a space, punctuation [text] replaces that space and is
+     * followed by one, the same in every language: "word" then "," gives "word, ". [shown] is
+     * what the key types. Returns false, typing nothing, when that doesn't apply.
+     */
+    private fun attachPunctuation(text: String, shown: String = text): Boolean {
+        if (!autoSpace || text !in ATTACHING_PUNCTUATION) return false
+        autoSpace = false
+        val ic = currentInputConnection ?: return false
+        if (ic.getTextBeforeCursor(1, 0)?.toString() != " ") return false
+        ic.deleteSurroundingText(1, 0)
+        // In a web address the punctuation joins the word: google + . -> google.
+        ic.commitText(if (fieldInfo.type == FieldType.URL) shown else "$shown ", 1)
+        undo = null
+        predictions = emptyList()
+        updateStrip()
+        afterCharacter()
+        return true
     }
 
     // --- Languages (FR-10 to FR-13) ---
 
     private val english: Language get() = requireNotNull(LanguagePacks.find(this, BundledLanguages.ENGLISH))
 
-    /** Email, web address and password fields always type English, whatever the language. */
+    /**
+     * Text and web-address fields type the active language: a browser's address bar is also
+     * where people search, in their own language. Email and password fields always type English.
+     */
+    private val typesActiveLanguage: Boolean get() = fieldInfo.type == FieldType.TEXT || fieldInfo.type == FieldType.URL
+
     private val fieldLanguage: Language
-        get() = if (fieldInfo.type == FieldType.TEXT) LanguagePacks.find(this, languages.active) ?: english else english
+        get() = if (typesActiveLanguage) LanguagePacks.find(this, languages.active) ?: english else english
 
     private fun selectMode() {
         val language = fieldLanguage
@@ -910,6 +950,8 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
             PhoneticComposer(
                 LanguagePacks.converter(language, requireNotNull(pack.phoneticRules)),
                 pack.alternativeRules.map { LanguagePacks.converter(language, it) },
+                // Autocorrect off: the word stays as typed, the best match waits in the strip.
+                replacesWithBest = autocorrects,
             )
         } else {
             null
@@ -982,9 +1024,17 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
         sheetId = mode.sheetId
         shift.reset()
         updateAutoCaps()
+        // The old keyboard fades out while the new one fades in.
+        keyboardView?.startLanguageTransition()
         render()
         // The strip is never empty when the keyboard opens: it offers words for where the cursor is.
         requestPredictions()
+    }
+
+    /** The space bar name of the language [steps] away, shown while the space bar is swiped. */
+    private fun neighbourLabel(steps: Int): String {
+        if (languages.enabled.size < 2) return ""
+        return LanguagePacks.find(this, languages.switched(steps).active)?.pack?.spaceBarName.orEmpty()
     }
 
     // --- Helpers ---
@@ -1021,7 +1071,9 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
                 getString(R.string.cancel),
             ).also { primary = -1 }
             deletedShortcut != null -> listOf(getString(R.string.shortcuts_strip_deleted, deletedShortcut?.trigger))
-            composer?.isComposing == true -> composer?.stripChoices().orEmpty()
+            composer?.isComposing == true -> requireNotNull(composer).let { c ->
+                c.stripChoices().also { primary = it.indexOf(c.text) }
+            }
             composer != null -> predictions.also { primary = -1 }
             wordLanguage != null && words.isComposing && shortcuts.expansionFor(words.text) != null -> {
                 // A shortcut: Space will type its text, so the strip shows that first.
@@ -1050,6 +1102,8 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
             stripItems,
             primary = if (stripItems.isEmpty()) -1 else primary,
             fullWidth = shortcutOffer != null || deletedShortcut != null,
+            // Suggestions are ranked, best in the middle; the shortcut actions read left to right.
+            ranked = shortcutMenu == null,
         )
     }
 
@@ -1086,8 +1140,9 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
     private fun render() {
         val view = keyboardView ?: return
         val layout = layout
-        val numberRow = if (shouldShowNumberRow(mode, layout)) NumberRow.withOtherDigits(layout.numberRow, otherNumberRows()) else null
-        val rows = SheetRows.build(layout, sheetId, mode.variant, numberRow)
+        val otherDigits = otherNumberRows()
+        val numberRow = if (shouldShowNumberRow(mode, layout)) NumberRow.withOtherDigits(layout.numberRow, otherDigits) else null
+        val rows = SheetRows.build(layout, sheetId, mode.variant, numberRow, otherDigits)
         view.setKeyboard(
             rows = rows,
             // Shift only applies to letters; symbol sheets are never upper-cased.
@@ -1095,8 +1150,10 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
             enterAction = fieldInfo.enterAction,
             locale = Locale.forLanguageTag(layout.locale),
             spaceLabel = fieldLanguage.pack.spaceBarName,
-            spaceSwitchesLanguage = languages.enabled.size > 1 && fieldInfo.type == FieldType.TEXT,
+            spaceSwitchesLanguage = languages.enabled.size > 1 && typesActiveLanguage,
             numberPad = layout.kind == LayoutKind.NUMERIC || layout.kind == LayoutKind.PHONE,
+            nextLanguage = neighbourLabel(1),
+            previousLanguage = neighbourLabel(-1),
         )
         updateStrip()
     }
@@ -1120,6 +1177,14 @@ class KeyboardImeService : InputMethodService(), KeyboardView.Listener {
         const val CHANDRABINDU = "\u0981"
         const val AVRO_CHANDRABINDU = "^"
         const val AVRO_BACKTICK = "`"
+
+        /**
+         * Punctuation that ends a sentence or clause, in every script the packs use. Typed right
+         * after a tapped suggestion, it takes the place of the space the suggestion added.
+         */
+        val ATTACHING_PUNCTUATION = setOf(
+            ".", ",", "!", "?", ";", ":", "…", "।", "॥", "،", "؟", "؛", "۔", "።", "፣", "፤", "፧", "։",
+        )
 
         /** Learning is saved at most this often while typing (and when the keyboard closes). */
         const val LEARNING_SAVE_DELAY_MS = 5_000L

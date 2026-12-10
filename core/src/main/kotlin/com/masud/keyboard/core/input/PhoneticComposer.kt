@@ -11,6 +11,12 @@ class PhoneticComposer(
     private val converter: PhoneticConverter,
     /** Other readings of the same letters ([com.masud.keyboard.core.language.LanguagePack.alternativeRules]). */
     private val alternativeConverters: List<PhoneticConverter> = emptyList(),
+    /**
+     * The field shows, and Space commits, the best candidate instead of the classic conversion
+     * (the autocorrect setting). Off, the word stays as converted and the best candidate is
+     * offered first in the strip, to be tapped.
+     */
+    private val replacesWithBest: Boolean = true,
 ) {
     private val roman = StringBuilder()
 
@@ -29,8 +35,14 @@ class PhoneticComposer(
     var candidates: List<String> = emptyList()
         private set
 
-    /** What the field shows and Space commits: the best candidate, or the classic conversion. */
-    val text: String get() = candidates.firstOrNull() ?: converted
+    /**
+     * What the field shows and Space commits: the best candidate when [replacesWithBest],
+     * otherwise (or before candidates arrive) the classic conversion.
+     */
+    val text: String get() = if (replacesWithBest) best else converted
+
+    /** The best candidate, or the classic conversion when there is none. */
+    private val best: String get() = candidates.firstOrNull() ?: converted
 
     val isComposing: Boolean get() = roman.isNotEmpty()
 
@@ -58,19 +70,22 @@ class PhoneticComposer(
     }
 
     /**
-     * Up to three choices for the suggestion strip (FR-21, FR-30): the two best candidates and
-     * the Roman letters as typed. The classic conversion takes the second place if no candidate
-     * there already is it, so it is always one tap away.
+     * Up to three choices for the suggestion strip (FR-21, FR-30), most relevant first: the two
+     * best candidates and the Roman letters as typed. The classic conversion takes the second
+     * place if no candidate there already is it, so it is always one tap away.
      */
     fun stripChoices(): List<String> {
         if (!isComposing) return emptyList()
         if (candidates.isEmpty() && alternatives.isNotEmpty()) {
             return (listOf(converted) + alternatives).distinct().take(2) + romanText
         }
-        val best = text
+        val best = best
         val second = candidates.getOrNull(1)?.takeIf { converted in candidates.take(2) } ?: converted
         return listOf(best, second, romanText).distinct()
     }
+
+    /** [text] converted on its own, outside the word: what a punctuation key types (`.` is `।`). */
+    fun convertAlone(text: String): String = converter.convert(text)
 
     fun clear() {
         roman.setLength(0)

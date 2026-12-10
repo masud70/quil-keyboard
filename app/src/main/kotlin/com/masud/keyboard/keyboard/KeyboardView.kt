@@ -1,10 +1,14 @@
 package com.masud.keyboard.keyboard
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Picture
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -12,6 +16,7 @@ import android.os.Trace
 import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import com.masud.keyboard.R
 import com.masud.keyboard.core.emoji.EmojiCatalog
 import com.masud.keyboard.core.input.EnterAction
@@ -21,6 +26,7 @@ import com.masud.keyboard.core.layout.KeyType
 import com.masud.keyboard.core.settings.OneHandedMode
 import com.masud.keyboard.ime.PerfLog
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -59,7 +65,10 @@ class KeyboardView(context: Context) : View(context) {
         /** A one-handed mode control was tapped (FR-53). */
         fun onOneHandedModeChange(mode: OneHandedMode) {}
 
-        /** The finger slid sideways on the space bar: +1 right, -1 left (FR-13). */
+        /**
+         * The finger slid sideways on the space bar far enough and was lifted: +1 right, -1 left
+         * (FR-13). Switching language should call [startLanguageTransition].
+         */
         fun onSpaceSwipe(direction: Int) {}
 
         /** A suggestion in the strip was tapped (FR-21). */
@@ -129,6 +138,49 @@ class KeyboardView(context: Context) : View(context) {
     }
     private var spaceSwitchesLanguage = false
 
+    /** The space bar names of the languages a swipe right (+1) and left (-1) switch to. */
+    private var nextLanguageLabel = ""
+    private var previousLanguageLabel = ""
+
+    // --- Space bar swipe (FR-13): the language name follows the finger ---
+    /** The space bar being swiped, and how far; also set while it springs back. */
+    private var swipeKey: PlacedKey? = null
+    private var swipeOffset = 0f
+    private val swipeBackAnimator = ValueAnimator().apply {
+        duration = SWIPE_BACK_MS
+        interpolator = DecelerateInterpolator()
+        addUpdateListener {
+            swipeOffset = it.animatedValue as Float
+            invalidate()
+        }
+        addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) {
+                swipeKey = null
+                swipeOffset = 0f
+                invalidate()
+            }
+        })
+    }
+
+    // --- Language switch: the old keys fade out as the new ones fade in ---
+    private var transition: Picture? = null
+    private var transitionProgress = 1f
+    private val transitionRect = RectF()
+    private val transitionAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+        duration = TRANSITION_MS
+        interpolator = DecelerateInterpolator()
+        addUpdateListener {
+            transitionProgress = it.animatedValue as Float
+            invalidate()
+        }
+        addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) {
+                transition = null
+                invalidate()
+            }
+        })
+    }
+
     private class PlacedKey(val key: KeyDef, val rect: RectF)
 
     private val placedRows = ArrayList<List<PlacedKey>>()
@@ -172,6 +224,13 @@ class KeyboardView(context: Context) : View(context) {
     private val labelPaint = textPaint(Paint.Align.CENTER)
     private val smallLabelPaint = textPaint(Paint.Align.CENTER)
     private val previewPaint = textPaint(Paint.Align.CENTER)
+
+    /**
+     * The comma in the phone's plain font, on its key and preview: in a decorative theme font it
+     * looks unlike the comma it types, in English and in Bangla text alike.
+     */
+    private val plainLabelPaint = textPaint(Paint.Align.CENTER)
+    private val plainPreviewPaint = textPaint(Paint.Align.CENTER)
     private val hintPaint = textPaint(Paint.Align.RIGHT)
     private val stripPaint = textPaint(Paint.Align.CENTER)
     private val iconStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -201,6 +260,9 @@ class KeyboardView(context: Context) : View(context) {
         /** The key already acted (backspace, long-press), so releasing it does nothing more. */
         var consumed = false
         var popup: Popup? = null
+
+        /** The finger is sliding on the space bar to switch language. */
+        var swiping = false
     }
 
     private var press: Press? = null
@@ -238,6 +300,7 @@ class KeyboardView(context: Context) : View(context) {
         baseLabelSize = sp(22f) * labelScale
         baseSmallLabelSize = sp(14f) * labelScale
         previewPaint.textSize = sp(30f) * labelScale
+        plainPreviewPaint.textSize = previewPaint.textSize
         hintPaint.textSize = sp(10f) * labelScale
         stripPaint.textSize = sp(16f) * labelScale
         for (p in listOf(labelPaint, smallLabelPaint, previewPaint, hintPaint, stripPaint)) p.typeface = newStyle.typeface
@@ -254,10 +317,18 @@ class KeyboardView(context: Context) : View(context) {
      * Shows the suggestion strip with [items]; [primary] is the one Space would commit.
      * The strip stays shown (empty) while [visible], so the keyboard doesn't change height.
      */
-    fun setSuggestions(visible: Boolean, items: List<String>, primary: Int = -1, fullWidth: Boolean = false) {
+    fun setSuggestions(
+        visible: Boolean,
+        items: List<String>,
+        primary: Int = -1,
+        fullWidth: Boolean = false,
+        /** [items] are best first, and shown best in the middle, then right, then left. */
+        ranked: Boolean = true,
+    ) {
         val heightChanged = visible != stripVisible
         stripVisible = visible
         stripFullWidth = fullWidth && items.size == 1
+        stripRanked = ranked
         suggestions = items
         primarySuggestion = primary
         pressedSuggestion = -1
@@ -288,6 +359,9 @@ class KeyboardView(context: Context) : View(context) {
         spaceSwitchesLanguage: Boolean = false,
         /** The number or phone pad: taller rows and bold labels, easier to hit and read. */
         numberPad: Boolean = false,
+        /** The space bar names of the languages a swipe right and left switch to. */
+        nextLanguage: String = "",
+        previousLanguage: String = "",
     ) {
         val padChanged = numberPad != this.numberPad
         if (padChanged) {
@@ -303,6 +377,8 @@ class KeyboardView(context: Context) : View(context) {
         this.locale = locale
         this.spaceLabel = spaceLabel
         this.spaceSwitchesLanguage = spaceSwitchesLanguage
+        this.nextLanguageLabel = nextLanguage
+        this.previousLanguageLabel = previousLanguage
         layoutKeys()
         if (heightChanged) requestLayout()
         invalidate()
@@ -320,6 +396,8 @@ class KeyboardView(context: Context) : View(context) {
         smallLabelPaint.typeface = face
         labelPaint.textSize = baseLabelSize * scale
         smallLabelPaint.textSize = baseSmallLabelSize * scale
+        plainLabelPaint.typeface = if (numberPad) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        plainLabelPaint.textSize = labelPaint.textSize
     }
 
     /** Drops any key being held, e.g. when the keyboard is hidden. */
@@ -339,10 +417,20 @@ class KeyboardView(context: Context) : View(context) {
      */
     private val stripSlots: Int get() = if (stripFullWidth) 1 else max(STRIP_SLOTS, suggestions.size)
 
+    /** Ranked suggestions go best in the middle, then right, then left (see [setSuggestions]). */
+    private var stripRanked = true
+
+    /** The cell, from the left, that suggestion [index] is shown in. */
+    private fun slotOf(index: Int): Int {
+        if (!stripRanked || stripFullWidth) return index
+        val middle = (stripSlots - 1) / 2
+        return if (index % 2 == 1) middle + (index + 1) / 2 else middle - index / 2
+    }
+
     /** The suggestion under [x], or -1 over an empty cell. */
     private fun suggestionAt(x: Float): Int {
-        val i = (x / (width.toFloat() / stripSlots)).toInt().coerceIn(0, stripSlots - 1)
-        return if (i < suggestions.size) i else -1
+        val slot = (x / (width.toFloat() / stripSlots)).toInt().coerceIn(0, stripSlots - 1)
+        return suggestions.indices.firstOrNull { slotOf(it) == slot } ?: -1
     }
 
     private val oneHanded get() = style?.appearance?.oneHanded ?: OneHandedMode.OFF
@@ -421,6 +509,9 @@ class KeyboardView(context: Context) : View(context) {
         if (emojiOpen) return emojiPanel.onTouchEvent(event)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                // Typing straight away skips the rest of an animation.
+                if (transitionAnimator.isRunning) transitionAnimator.end()
+                if (swipeBackAnimator.isRunning) swipeBackAnimator.end()
                 // A new finger finishes the previous key, so fast two-thumb typing keeps order.
                 press?.let { finishPress(it, commit = true) }
                 val i = event.actionIndex
@@ -541,17 +632,26 @@ class KeyboardView(context: Context) : View(context) {
             }
             return
         }
-        if (p.consumed) return
-        if (p.target.key.type == KeyType.SPACE) {
-            // Sliding sideways on the space bar switches language instead of moving to a key.
+        // A swipe keeps following the finger; a space bar that was held (the picker) does not.
+        if (p.target.key.type == KeyType.SPACE && (p.swiping || !p.consumed)) {
+            // Sliding sideways on the space bar switches language instead of moving to a key:
+            // the language name follows the finger and the next one slides in; lifting the
+            // finger past halfway switches (FR-13).
             val dx = x - p.downX
-            if (kotlin.math.abs(dx) > dp(SPACE_SWIPE_DP)) {
+            if (!p.swiping && abs(dx) > dp(SWIPE_SLOP_DP)) {
+                p.swiping = true
                 p.consumed = true
                 removeCallbacks(longPressRunnable)
-                listener?.onSpaceSwipe(if (dx > 0) 1 else -1)
+            }
+            if (p.swiping && spaceSwitchesLanguage) {
+                val page = swipePage(p.target)
+                swipeKey = p.target
+                swipeOffset = dx.coerceIn(-page, page)
+                invalidate()
             }
             return
         }
+        if (p.consumed) return
         val target = keyAt(x, y) ?: return
         if (target !== p.target) {
             p.target = target
@@ -564,6 +664,15 @@ class KeyboardView(context: Context) : View(context) {
         removeCallbacks(longPressRunnable)
         removeCallbacks(repeatRunnable)
         press = null
+        if (p.swiping && swipeKey != null) {
+            val offset = swipeOffset
+            if (commit && abs(offset) >= swipePage(p.target) * SWIPE_COMMIT_FRACTION) {
+                // The listener switches language, which starts the fade from this frame.
+                listener?.onSpaceSwipe(if (offset > 0) 1 else -1)
+            }
+            // Not far enough (or nothing to switch to): the name springs back.
+            if (swipeKey != null) springBack()
+        }
         if (commit) {
             val popup = p.popup
             when {
@@ -571,6 +680,42 @@ class KeyboardView(context: Context) : View(context) {
                 !p.consumed -> activate(p.target.key)
             }
         }
+        invalidate()
+    }
+
+    /** How far the space bar's language name slides before the next one is in its place. */
+    private fun swipePage(space: PlacedKey) = max(space.rect.width() / 2, dp(MIN_SWIPE_PAGE_DP))
+
+    private fun springBack() {
+        val key = swipeKey
+        val from = swipeOffset
+        swipeBackAnimator.cancel() // Resets the swipe state.
+        if (key == null || from == 0f) return
+        swipeKey = key
+        swipeOffset = from
+        swipeBackAnimator.setFloatValues(from, 0f)
+        swipeBackAnimator.start()
+    }
+
+    /**
+     * Fades the keyboard as it is now out while the keys set next fade in. Call it just before
+     * setting the keys of the new language.
+     */
+    fun startLanguageTransition() {
+        val s = style
+        swipeBackAnimator.cancel()
+        if (s != null && width > 0 && height > 0 && !emojiOpen && placedRows.isNotEmpty()) {
+            val picture = Picture()
+            val c = picture.beginRecording(width, height)
+            drawKeys(c, s, pressed = null)
+            picture.endRecording()
+            transition = picture
+            transitionProgress = 0f
+            transitionAnimator.cancel()
+            transitionAnimator.start()
+        }
+        swipeKey = null
+        swipeOffset = 0f
         invalidate()
     }
 
@@ -626,12 +771,16 @@ class KeyboardView(context: Context) : View(context) {
             }
             val p = press
             val pressed = if (p?.popup == null) p?.target else null
-            for (row in placedRows) {
-                for (pk in row) {
-                    if (pk.key.type != KeyType.SPACER) drawKey(canvas, s, pk, pressed === pk)
-                }
+            val old = transition
+            if (old != null) {
+                // The old keys fade out as the new ones fade in, in place.
+                val t = transitionProgress
+                transitionRect.set(0f, keysTop, width.toFloat(), height.toFloat())
+                faded(canvas, ((1f - t) * 255).roundToInt()) { canvas.drawPicture(old) }
+                faded(canvas, (t * 255).roundToInt()) { drawKeys(canvas, s, pressed) }
+            } else {
+                drawKeys(canvas, s, pressed)
             }
-            if (oneHanded != OneHandedMode.OFF) drawOneHandedControls(canvas, s)
             if (pressed != null && s.appearance.keyPopup && pressed.key.type == KeyType.CHAR) {
                 drawKeyPreview(canvas, s, pressed)
             }
@@ -640,6 +789,28 @@ class KeyboardView(context: Context) : View(context) {
             Trace.endSection()
         }
         PerfLog.onDrawn()
+    }
+
+    /** Runs [draw] at [alpha] (0 to 255) over [transitionRect]; an offscreen layer only in between. */
+    private inline fun faded(canvas: Canvas, alpha: Int, draw: () -> Unit) {
+        when {
+            alpha <= 0 -> Unit
+            alpha >= 255 -> draw()
+            else -> {
+                canvas.saveLayerAlpha(transitionRect, alpha)
+                draw()
+                canvas.restore()
+            }
+        }
+    }
+
+    private fun drawKeys(canvas: Canvas, s: KeyboardStyle, pressed: PlacedKey?) {
+        for (row in placedRows) {
+            for (pk in row) {
+                if (pk.key.type != KeyType.SPACER) drawKey(canvas, s, pk, pressed === pk)
+            }
+        }
+        if (oneHanded != OneHandedMode.OFF) drawOneHandedControls(canvas, s)
     }
 
     private fun drawBackground(canvas: Canvas, s: KeyboardStyle) {
@@ -678,12 +849,13 @@ class KeyboardView(context: Context) : View(context) {
             canvas.drawRect(i * cell, top + inset, i * cell + dp(1f), bottom - inset, fillPaint)
         }
         suggestions.forEachIndexed { i, text ->
-            keyRect.set(i * cell, top, (i + 1) * cell, bottom)
+            val slot = slotOf(i)
+            keyRect.set(slot * cell, top, (slot + 1) * cell, bottom)
             if (i == pressedSuggestion) {
                 keyRect.inset(keyGapX / 2, keyGapY / 2)
                 fillPaint.color = c.keyPressed.argb
                 canvas.drawRoundRect(keyRect, cornerRadius, cornerRadius, fillPaint)
-                keyRect.set(i * cell, top, (i + 1) * cell, bottom)
+                keyRect.set(slot * cell, top, (slot + 1) * cell, bottom)
             }
             val shown = ellipsize(text, stripPaint, cell - dp(12f))
             drawCentered(canvas, shown, keyRect, stripPaint, (if (i == primarySuggestion) c.label else c.hint).argb)
@@ -728,14 +900,20 @@ class KeyboardView(context: Context) : View(context) {
         when (key.type) {
             KeyType.CHAR -> {
                 val text = key.label ?: cased(requireNotNull(key.value))
-                val paint = if (text.length == 1) labelPaint else smallLabelPaint
+                val paint = when {
+                    text == COMMA -> plainLabelPaint
+                    text.length == 1 -> labelPaint
+                    else -> smallLabelPaint
+                }
                 drawCentered(canvas, text, keyRect, paint, foreground)
                 key.popup.firstOrNull()?.let { hint ->
                     hintPaint.color = c.hint.argb
                     canvas.drawText(hint, keyRect.right - dp(4f), keyRect.top + hintPaint.textSize, hintPaint)
                 }
             }
-            KeyType.SPACE -> {
+            KeyType.SPACE -> if (pk === swipeKey && swipeOffset != 0f) {
+                drawSpaceSwipe(canvas, s, pk)
+            } else {
                 drawWithArrow(canvas, spaceLabel, keyRect, smallLabelPaint, c.hint.argb)
                 if (spaceSwitchesLanguage) {
                     // Slide left or right to switch language (FR-13).
@@ -757,6 +935,31 @@ class KeyboardView(context: Context) : View(context) {
             KeyType.SPACER -> Unit
         }
     }
+
+    /**
+     * The space bar while it is swiped: the current language name moves with the finger and
+     * fades, and the next one comes in from the other side. Past the switching point the
+     * incoming name takes the label colour, to show that lifting the finger switches.
+     */
+    private fun drawSpaceSwipe(canvas: Canvas, s: KeyboardStyle, space: PlacedKey) {
+        val c = s.theme.colors
+        val page = swipePage(space)
+        val offset = swipeOffset
+        val progress = (abs(offset) / page).coerceIn(0f, 1f)
+        val incoming = if (offset > 0) nextLanguageLabel else previousLanguageLabel
+        val switches = progress >= SWIPE_COMMIT_FRACTION
+        canvas.save()
+        canvas.clipRect(keyRect)
+        canvas.translate(offset, 0f)
+        drawWithArrow(canvas, spaceLabel, keyRect, smallLabelPaint, withAlpha(c.hint.argb, 1f - progress))
+        canvas.translate(if (offset > 0) -page else page, 0f)
+        val color = if (switches) c.label.argb else c.hint.argb
+        drawWithArrow(canvas, incoming, keyRect, smallLabelPaint, withAlpha(color, progress.coerceAtLeast(0.25f)))
+        canvas.restore()
+    }
+
+    private fun withAlpha(color: Int, fraction: Float): Int =
+        Color.argb((Color.alpha(color) * fraction.coerceIn(0f, 1f)).roundToInt(), Color.red(color), Color.green(color), Color.blue(color))
 
     private fun drawOneHandedControls(canvas: Canvas, s: KeyboardStyle) {
         val c = s.theme.colors
@@ -783,7 +986,12 @@ class KeyboardView(context: Context) : View(context) {
         keyRect.set(left, (bottom - h).coerceAtLeast(0f), left + w, bottom)
         drawKeyShape(canvas, s, keyRect, c.popupBackground.argb)
         val text = pk.key.label ?: cased(requireNotNull(pk.key.value))
-        drawCentered(canvas, text, keyRect, if (text.length == 1) previewPaint else labelPaint, c.label.argb)
+        val paint = when {
+            text == COMMA -> plainPreviewPaint
+            text.length == 1 -> previewPaint
+            else -> labelPaint
+        }
+        drawCentered(canvas, text, keyRect, paint, c.label.argb)
     }
 
     private fun drawPopup(canvas: Canvas, s: KeyboardStyle, popup: Popup) {
@@ -856,6 +1064,10 @@ class KeyboardView(context: Context) : View(context) {
     private companion object {
         const val BASE_ROW_HEIGHT_DP = 56f
 
+        /** Drawn in the plain font (see plainLabelPaint). */
+        const val COMMA = ","
+
+
         /** The number and phone pads' rows are this much taller than the letters' rows. */
         const val NUMBER_PAD_ROW_SCALE = 1.2f
 
@@ -867,7 +1079,16 @@ class KeyboardView(context: Context) : View(context) {
         const val PREVIEW_ROWS = 1.15f
         const val STRIP_HEIGHT_DP = 40f
         const val STRIP_SLOTS = 3
-        const val SPACE_SWIPE_DP = 36f
+        /** The finger moves this far on the space bar before it counts as a swipe. */
+        const val SWIPE_SLOP_DP = 12f
+
+        /** The narrowest distance the language name slides over, for a short space bar. */
+        const val MIN_SWIPE_PAGE_DP = 72f
+
+        /** Lifting the finger this far along the slide switches language. */
+        const val SWIPE_COMMIT_FRACTION = 0.4f
+        const val SWIPE_BACK_MS = 160L
+        const val TRANSITION_MS = 200L
         const val ONE_HANDED_FRACTION = 0.84f
         const val LONG_PRESS_MS = 400L
         const val REPEAT_INTERVAL_MS = 50L

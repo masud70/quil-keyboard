@@ -1,0 +1,22 @@
+# Baseline profile: code compiled ahead of time when the app is installed, instead of being
+# interpreted and compiled while the user types (the first key presses after the keyboard
+# starts were dropping frames). AndroidX ProfileInstaller hands it to the system on devices
+# that install from an APK. It covers the keyboard service and everything typing runs: the
+# view, input handling, layouts, phonetic conversion and suggestions. The settings screens are
+# left out; Compose brings its own profile for them.
+
+# The keyboard view and its drawing.
+HSPLcom/masud/keyboard/keyboard/**->**(**)**
+Lcom/masud/keyboard/keyboard/**;
+
+# The input method service.
+HSPLcom/masud/keyboard/ime/**->**(**)**
+Lcom/masud/keyboard/ime/**;
+
+# Settings, layouts, language packs and dictionaries, as the service reads them.
+HSPLcom/masud/keyboard/data/**->**(**)**
+Lcom/masud/keyboard/data/**;
+
+# Core: layouts, input state, phonetic conversion, suggestions.
+HSPLcom/masud/keyboard/core/**->**(**)**
+Lcom/masud/keyboard/core/**;

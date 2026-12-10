@@ -262,30 +262,82 @@ class KeyboardViewRenderTest {
         assertEquals(heightWithout, view.measuredHeight, "the strip changed the keyboard's height")
         assertTrue(view.headroom < headroomWithout, "the headroom did not make way for the strip")
         assertFalse(empty.sameAs(draw(view)))
-        // The strip sits just under the headroom, in three equal cells even with two candidates:
-        // the middle one is the Roman text, and the empty third cell does nothing.
+        // The strip sits just under the headroom, in three equal cells even with two candidates.
+        // The best is in the middle and the second on the right; the empty left cell does nothing.
         val y = view.headroom + 10f
-        view.touch(MotionEvent.ACTION_DOWN, 380f, y)
-        view.touch(MotionEvent.ACTION_UP, 380f, y)
+        fun tap(x: Float) {
+            view.touch(MotionEvent.ACTION_DOWN, x, y)
+            view.touch(MotionEvent.ACTION_UP, x, y)
+        }
+        tap(20f)
         assertEquals(emptyList(), listener.events)
-        view.touch(MotionEvent.ACTION_DOWN, 200f, y)
-        view.touch(MotionEvent.ACTION_UP, 200f, y)
-        assertEquals(listOf("pick:1"), listener.events)
+        tap(200f)
+        tap(380f)
+        assertEquals(listOf("pick:0", "pick:1"), listener.events)
+        // A third goes on the left.
+        listener.events.clear()
+        view.setSuggestions(visible = true, items = listOf("a", "b", "c"), primary = 0)
+        tap(20f)
+        assertEquals(listOf("pick:2"), listener.events)
+        // Actions that are not ranked read left to right.
+        listener.events.clear()
+        view.setSuggestions(visible = true, items = listOf("Edit", "Delete", "Cancel"), ranked = false)
+        tap(20f)
+        tap(200f)
+        assertEquals(listOf("pick:0", "pick:1"), listener.events)
     }
 
     @Test
     fun `sliding on the space bar switches language instead of typing a space (FR-13)`() {
         val view = createView(light, Appearance(), null)
+        view.setKeyboard(
+            rows = layout.sheet(KeyboardLayout.SHEET_LETTERS).rows, shiftState = ShiftState.OFF, enterAction = EnterAction.NEWLINE,
+            locale = Locale.ENGLISH, spaceLabel = "English", spaceSwitchesLanguage = true,
+            nextLanguage = "Abc → বাংলা", previousLanguage = "Abc → Српски",
+        )
         val listener = RecordingListener().also { view.listener = it }
         val (x, y) = view.keyCenter(3, 5.5f) // space
+        val still = draw(view)
+        // While the finger slides, the language names move with it, step by step; nothing
+        // switches yet.
         view.touch(MotionEvent.ACTION_DOWN, x, y)
-        view.touch(MotionEvent.ACTION_MOVE, x - 60f, y)
+        view.touch(MotionEvent.ACTION_MOVE, x - 15f, y)
+        val started = draw(view)
+        assertFalse(still.sameAs(started), "the space bar did not follow the finger")
+        for (dx in listOf(25f, 40f, 60f)) view.touch(MotionEvent.ACTION_MOVE, x - dx, y)
+        assertFalse(started.sameAs(draw(view)), "the space bar stopped following the finger")
+        assertEquals(emptyList(), listener.events, "switched before the finger was lifted")
         view.touch(MotionEvent.ACTION_UP, x - 60f, y)
         assertEquals(listOf("swipe:-1"), listener.events)
+        // A short slide springs back without switching or typing a space.
         listener.events.clear()
+        view.touch(MotionEvent.ACTION_DOWN, x, y)
+        view.touch(MotionEvent.ACTION_MOVE, x + 15f, y)
+        view.touch(MotionEvent.ACTION_MOVE, x + 20f, y)
+        view.touch(MotionEvent.ACTION_UP, x + 20f, y)
+        assertEquals(emptyList(), listener.events)
+        // A tap types a space.
         view.touch(MotionEvent.ACTION_DOWN, x, y)
         view.touch(MotionEvent.ACTION_UP, x + 5f, y)
         assertEquals(listOf("key:SPACE"), listener.events)
+    }
+
+    @Test
+    fun `switching language fades the old keys out and the new ones in`() {
+        val view = createView(light, Appearance(), null)
+        val before = draw(view)
+        val symbols = layout.sheet("symbols").rows
+        val after = createView(light, Appearance(), null).apply {
+            setKeyboard(symbols, ShiftState.OFF, EnterAction.NEWLINE, Locale.ENGLISH, layout.name)
+        }
+        val target = draw(after)
+        view.startLanguageTransition()
+        view.setKeyboard(symbols, ShiftState.OFF, EnterAction.NEWLINE, Locale.ENGLISH, layout.name)
+        // The fade starts from the old keys, so the new ones don't replace them at once...
+        assertTrue(before.sameAs(draw(view)), "the new keys appeared at once")
+        // ...and ends on the new keys.
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1000))
+        assertTrue(target.sameAs(draw(view)), "the fade did not finish on the new keys")
     }
 
     @Test

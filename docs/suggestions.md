@@ -1,15 +1,15 @@
 # Word suggestions (Phase 4)
 
-English and Bangla have word completion, correction, next-word prediction and learned words (FR-23, FR-30 to FR-34). English also has autocorrect. Bangla is typed phonetically, so Space chooses between the classic conversion and the dictionary's words instead.
+English and Bangla have word completion, correction, next-word prediction and learned words (FR-23, FR-30 to FR-34). English also has autocorrect. Bangla is typed phonetically, so with autocorrect on, Space chooses between the classic conversion and the dictionary's words instead. Autocorrect is off by default: Space keeps the word as typed.
 
 Everything runs on the phone from bundled data (FR-34). Nothing typed is sent anywhere (NFR-10).
 
 ## What the user sees
 
-- **While typing a word**, the strip shows the three best completions and corrections. The word is composing text (underlined) until it is finished.
-- **Space** commits the word. If it isn't a known word and one correction is clearly best, Space puts the correction in instead (FR-31). The strip then shows the correction first and the word as typed last.
+- **While typing a word**, the strip shows the three best completions and corrections: the best in the middle, the second on the right and the third on the left. The word is composing text (underlined) until it is finished. Tapping a suggestion puts it in.
+- **Space** commits the word as typed. With autocorrect on, if it isn't a known word and one correction is clearly best, Space puts the correction in instead (FR-31), and the strip highlights the correction.
 - **Backspace straight after an autocorrection** puts back the word as typed, with its space. That word is then left alone for the rest of the session, and is learned.
-- **Punctuation** ends a word in the same way as Space. After a tapped suggestion, `.` `,` `!` `?` `;` and `:` replace the space the suggestion added (`word.` then a space).
+- **Punctuation** ends a word in the same way as Space. After a tapped suggestion, `.` `,` `!` `?` `;` `:` and their forms in other scripts (`।` `،` `؟` `۔` `።` …) replace the space the suggestion added (`word.` then a space). This works the same in every language, phonetic ones included: in Bangla, a tapped word then `।` gives `শব্দ। `.
 - **After a word and a space**, the strip shows likely next words (FR-32).
 - **Learned words** (FR-33): a new word typed twice and kept as typed is remembered and suggested. So is a word whose autocorrection was undone, or the word as typed tapped over a correction. Settings → Text correction lists them, and each can be deleted.
 
@@ -71,7 +71,7 @@ Bangla is typed in Roman letters and converted with the Avro rules ([language-fo
 2. Otherwise the best whole word whose only differences are soft letters. The classic conversion competes too, with a bonus of 12 when it is a known word. Precise Avro typing (`tuli` → তুলি, not the commoner তুমি) is kept. A misspelling that the corpora contain (জিবনে) loses to the far commoner correct spelling with the same key (জীবনে).
 3. Otherwise the classic conversion, so names and new words come out as typed.
 
-**Backspace puts the Avro conversion back.** When Space commits a suggested word instead of the exact conversion, one Backspace straight after replaces it with the exact conversion and keeps the space. For example, `cha` gives the common চা, and Backspace gives Avro's ছা. As with an undone English autocorrection, the conversion is then kept for the rest of the session and learned. A learned conversion always wins, so `cha` gives ছা from then on. Settings → Text correction lists it, and deleting it there undoes that.
+**Backspace puts the Avro conversion back.** With autocorrect on, when Space commits a suggested word instead of the exact conversion, one Backspace straight after replaces it with the exact conversion and keeps the space. For example, `cha` gives the common চা, and Backspace gives Avro's ছা. As with an undone English autocorrection, the conversion is then kept for the rest of the session and learned. A learned conversion always wins, so `cha` gives ছা from then on. Settings → Text correction lists it, and deleting it there undoes that.
 
 Completions (`bhalob` → ভালোবাসা) are offered in the strip but never committed by Space. Punctuation typed with the word is converted separately and kept (`bhalobashi.` → ভালোবাসি।). After a word and a space, the strip offers the likely next words.
 

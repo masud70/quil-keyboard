@@ -212,8 +212,15 @@ data class Languages(
 data class Suggestions(
     /** Completions and corrections in the strip while typing a word (FR-30). */
     val show: Boolean = true,
-    /** Space replaces a misspelled word with the best correction; Backspace undoes it (FR-31). */
-    val autocorrect: Boolean = true,
+    /**
+     * Space replaces the word with the best suggestion (FR-31): a misspelled word with its
+     * correction, and a phonetic word with the dictionary's best match. Backspace undoes it.
+     * Off by default: the word stays as typed, and the best suggestion waits in the middle of
+     * the strip to be tapped. Stored under a new name, so that the old default (on) saved by
+     * earlier versions is dropped once instead of being kept.
+     */
+    @SerialName("replaceOnSpace")
+    val autocorrect: Boolean = false,
     /** After a word, the strip offers likely next words (FR-32). */
     val nextWord: Boolean = true,
     /** Remember new words the user types, to suggest them later (FR-33). Never in password or incognito fields (NFR-11). */

@@ -56,4 +56,14 @@ class PhoneticComposerTest {
         composer.offerCandidates("account", listOf("অ্যাকাউন্ট", "অ্যাকাউন্টস", composer.converted))
         assertEquals(listOf("অ্যাকাউন্ট", composer.converted, "account"), composer.stripChoices())
     }
+
+    @Test
+    fun `without replacing, the word stays as converted and the best candidate is offered first`() {
+        val keeping = PhoneticComposer(PhoneticConverter(rules), replacesWithBest = false)
+        "account".forEach { keeping.type(it.toString()) }
+        val exact = keeping.converted
+        keeping.offerCandidates("account", listOf("অ্যাকাউন্ট", "অ্যাকাউন্টস", exact))
+        assertEquals(exact, keeping.text, "the field keeps the conversion")
+        assertEquals(listOf("অ্যাকাউন্ট", exact, "account"), keeping.stripChoices())
+    }
 }
